@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#047857" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#081512" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="สารบบค้นหาวิทยากร ผู้เชี่ยวชาญ และคณาจารย์ มหาวิทยาลัยอุบลราชธานี">
+    <title>ระบบค้นหาวิทยากร ม.อุบลฯ</title>
+    <link rel="icon" href="data:,">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ubu_mint_theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <?!= include('Styles'); ?>
+  </head>
+  <body>
+    <div class="sd-app">
+      <a class="sd-skip-link" href="#sd-results">ข้ามไปยังรายชื่อวิทยากร</a>
+      <header class="sd-header">
+        <div class="sd-header__inner sd-wrap">
+          <div class="sd-brand">
+            <span class="sd-brand__logo"><img src="data:image/webp;base64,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" alt="ตรามหาวิทยาลัยอุบลราชธานี"></span>
+            <span class="sd-brand__text">
+              <span class="sd-brand__title">ระบบค้นหาวิทยากร ม.อุบลฯ</span>
+              <span class="sd-brand__subtitle">UBU Speaker &amp; Expert Directory</span>
+            </span>
+            <span class="sd-total" id="sd-total" aria-live="polite">-- ราย</span>
+          </div>
+          <div class="sd-header__actions">
+            <button class="sd-button sd-button--outline sd-theme-button" id="sd-theme-toggle" type="button" aria-label="โหมดสี: อัตโนมัติ คลิกเพื่อเปลี่ยน">
+              <span id="sd-theme-icon" aria-hidden="true"></span><span id="sd-theme-text">อัตโนมัติ</span>
+            </button>
+            <button class="sd-button sd-button--primary" type="button" data-action="add"><span aria-hidden="true">＋</span><span>เพิ่มข้อมูล</span></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="sd-wrap sd-main">
+        <section class="sd-hero" aria-label="ค้นหาและคัดกรองวิทยากร">
+          <div class="sd-hero__intro">
+            <span class="sd-eyebrow">UBU SPEAKER DIRECTORY</span>
+            <h1>ค้นหาวิทยากรและผู้เชี่ยวชาญเฉพาะทาง</h1>
+            <p>ค้นหาจากชื่อ คณะ สาขาวิชา หรือความเชี่ยวชาญ เพื่อค้นหาผู้เชี่ยวชาญที่เหมาะกับงานของคุณ</p>
+          </div>
+          <div class="sd-search-row">
+            <label class="sd-search-box">
+              <span class="sd-search-box__icon" aria-hidden="true" id="sd-search-icon"></span>
+              <input id="sd-query" type="search" placeholder="พิมพ์ชื่อ คณะ สาขาวิชา หรือความเชี่ยวชาญ..." aria-label="ค้นหาวิทยากร">
+              <button class="sd-search-clear" id="sd-clear-query" type="button" aria-label="ล้างคำค้นหา" hidden>×</button>
+              <span class="sd-search-count" id="sd-search-count" aria-live="polite">-- รายการ</span>
+            </label>
+            <button class="sd-button sd-button--outline sd-filter-toggle" id="sd-filter-toggle" type="button" aria-expanded="false" aria-controls="sd-filter-panel">
+              <span aria-hidden="true" id="sd-filter-icon"></span><span>ตัวกรอง</span><span class="sd-filter-count" id="sd-filter-count" hidden>0</span><span class="sd-filter-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
+
+          <div class="sd-filter-panel" id="sd-filter-panel" hidden>
+            <div class="sd-filter-panel__top">
+              <div class="sd-filter-tabs" role="tablist" aria-label="กรองตามประวัติและข้อมูล">
+                <button class="sd-tab is-active" type="button" role="tab" aria-selected="true" data-tier="all">ทั้งหมด</button>
+                <button class="sd-tab" type="button" role="tab" aria-selected="false" data-tier="speaker">มีประวัติวิทยากร</button>
+                <button class="sd-tab" type="button" role="tab" aria-selected="false" data-tier="academic">มีผลงานวิชาการ</button>
+              </div>
+              <button class="sd-text-button" id="sd-reset-filters" type="button" hidden>ล้างตัวกรอง</button>
+            </div>
+            <div class="sd-filter-grid">
+              <label class="sd-filter-field"><span>คณะ / หน่วยงาน</span><select id="sd-faculty"><option value="">ทุกคณะ / หน่วยงาน</option></select></label>
+              <label class="sd-filter-field"><span>หมวดความเชี่ยวชาญ</span><select id="sd-category"><option value="">ทุกหมวดความเชี่ยวชาญ</option></select></label>
+              <label class="sd-filter-field"><span>เรียงลำดับ</span><select id="sd-sort"><option value="tier">มีประวัติวิทยากรก่อน</option><option value="name_asc">ชื่อ ก–ฮ</option><option value="name_desc">ชื่อ ฮ–ก</option><option value="faculty_asc">คณะ / หน่วยงาน ก–ฮ</option></select></label>
+            </div>
+            <div class="sd-category-chips" id="sd-category-chips" role="group" aria-label="ตัวกรองด่วนตามหมวดความเชี่ยวชาญ" hidden></div>
+          </div>
+        </section>
+
+        <section class="sd-results" id="sd-results" aria-label="ผลลัพธ์รายชื่อวิทยากร">
+          <div class="sd-results__bar">
+            <div><h2>รายชื่อวิทยากร</h2><p id="sd-results-summary" aria-live="polite">กำลังโหลดข้อมูลรายชื่อวิทยากร...</p></div>
+            <label class="sd-page-size" id="sd-page-size-wrap" hidden><span>แสดงต่อหน้า</span><select id="sd-page-size"><option value="12">12</option><option value="24">24</option><option value="48">48</option></select></label>
+          </div>
+          <div id="sd-results-content"></div>
+          <nav class="sd-pagination" id="sd-pagination" aria-label="แบ่งหน้ารายชื่อ" hidden>
+            <button class="sd-page-button" type="button" data-action="previous">‹ ก่อนหน้า</button>
+            <span id="sd-page-label"></span>
+            <button class="sd-page-button" type="button" data-action="next">ถัดไป ›</button>
+          </nav>
+        </section>
+      </main>
+
+      <footer class="sd-footer"><div class="sd-wrap sd-footer__inner"><span>มหาวิทยาลัยอุบลราชธานี (Ubon Ratchathani University)</span><span>UBU Speaker Directory · ฐานข้อมูลวิทยากรและผู้เชี่ยวชาญ</span></div></footer>
+    </div>
+
+    <div class="sd-modal-backdrop" id="sd-form-backdrop" hidden>
+      <section class="sd-modal sd-modal--form" role="dialog" aria-modal="true" aria-labelledby="sd-form-title">
+        <div class="sd-modal__header"><div><span class="sd-eyebrow">UBU SPEAKER DIRECTORY</span><h2 id="sd-form-title">เพิ่มข้อมูลวิทยากร</h2></div><button class="sd-icon-button" type="button" data-action="close-form" aria-label="ปิดแบบฟอร์ม">×</button></div>
+        <form class="sd-form" id="sd-expert-form" novalidate>
+          <div class="sd-form__body">
+            <div class="sd-form-grid">
+              <label class="sd-field"><span>ชื่อ-นามสกุล <b>*</b></span><input name="fullName" required maxlength="250" placeholder="เช่น ชื่อ นามสกุล"></label>
+              <label class="sd-field"><span>ตำแหน่งวิชาการ / ตำแหน่งงาน</span><input name="position" maxlength="160" placeholder="เช่น อาจารย์ / ผู้เชี่ยวชาญ"></label>
+              <label class="sd-field"><span>คณะ / หน่วยงาน <b>*</b></span><input name="faculty" list="sd-faculty-datalist" required maxlength="250" placeholder="ระบุคณะหรือหน่วยงาน"></label>
+              <label class="sd-field"><span>ภาควิชา / สาขาวิชา</span><input name="department" maxlength="200" placeholder="ระบุภาควิชาหรือสาขา"></label>
+              <label class="sd-field"><span>หมวดวิทยากรหลัก <b>*</b></span><input name="mainCategory" list="sd-category-datalist" required maxlength="100" placeholder="เช่น AI และดิจิทัล"></label>
+              <label class="sd-field"><span>หมวดแนะนำเพิ่มเติม</span><input name="recommendedCategoriesText" maxlength="300" placeholder="คั่นแต่ละหมวดด้วยเครื่องหมายจุลภาค"></label>
+              <label class="sd-field sd-field--full"><span>ความเชี่ยวชาญ / สาขาที่สอน</span><textarea name="expertise" rows="3" maxlength="3000" placeholder="ระบุความเชี่ยวชาญหรือหัวข้อที่สอนได้"></textarea></label>
+              <label class="sd-field sd-field--full"><span>ผลงาน / ประวัติการเป็นวิทยากร</span><textarea name="works" rows="4" maxlength="5000" placeholder="ระบุประวัติการบรรยาย อบรม ผลงานวิจัย หรือผลงานวิชาการ"></textarea><small>ระบบตรวจคำสำคัญ เช่น “วิทยากร”, “บรรยาย”, “อบรม”, “speaker” และ “workshop” เพื่อแสดงป้ายประวัติวิทยากร</small></label>
+              <label class="sd-field sd-field--full"><span>วุฒิการศึกษา</span><textarea name="education" rows="2" maxlength="1500" placeholder="ระบุวุฒิการศึกษา"></textarea></label>
+              <label class="sd-field"><span>อีเมลติดต่อ</span><input name="email" type="text" maxlength="320" placeholder="name@ubu.ac.th"></label>
+              <label class="sd-field"><span>เบอร์สำนักงาน / เบอร์ภายใน</span><input name="phone" type="tel" maxlength="60" placeholder="เบอร์โทรศัพท์"></label>
+              <label class="sd-field"><span>ลิงก์โปรไฟล์</span><input name="profileUrl" type="url" maxlength="500" placeholder="https://..."></label>
+              <label class="sd-field"><span>ลิงก์รูปโปรไฟล์</span><input name="photoUrl" type="url" maxlength="500" placeholder="https://..."></label>
+            </div>
+            <datalist id="sd-faculty-datalist"></datalist>
+            <datalist id="sd-category-datalist"></datalist>
+            <div class="sd-form-error" id="sd-form-error" role="alert" hidden></div>
+          </div>
+          <div class="sd-modal__footer"><button class="sd-button sd-button--quiet" type="button" data-action="close-form">ยกเลิก</button><button class="sd-button sd-button--primary" id="sd-form-submit" type="submit"><span aria-hidden="true">✓</span> <span>บันทึกข้อมูล</span></button></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="sd-modal-backdrop" id="sd-detail-backdrop" hidden><section class="sd-modal sd-modal--detail" role="dialog" aria-modal="true" aria-labelledby="sd-detail-title" id="sd-detail-modal"></section></div>
+
+    <div class="sd-modal-backdrop sd-modal-backdrop--top" id="sd-confirm-backdrop" hidden>
+      <section class="sd-modal sd-modal--confirm" role="alertdialog" aria-modal="true" aria-labelledby="sd-confirm-title">
+        <div class="sd-confirm-icon" id="sd-confirm-icon" aria-hidden="true"></div>
+        <h2 id="sd-confirm-title">ยืนยันการลบข้อมูล</h2>
+        <p>ต้องการลบรายชื่อ <strong id="sd-confirm-name"></strong> ออกจากฐานข้อมูล Google Sheets ใช่หรือไม่? การลบนี้ไม่สามารถกู้คืนได้</p>
+        <div class="sd-confirm-actions">
+          <button class="sd-button sd-button--quiet" type="button" data-action="close-confirm">ยกเลิก</button>
+          <button class="sd-button sd-button--danger" id="sd-confirm-delete" type="button" data-action="confirm-delete">ยืนยันการลบ</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="sd-toast-container" id="sd-toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div class="sd-visually-hidden" id="sd-live-region" aria-live="polite" aria-atomic="true"></div>
+
+    <?!= include('Scripts'); ?>
+  </body>
+</html>

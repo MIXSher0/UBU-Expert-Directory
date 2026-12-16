@@ -1,0 +1,6 @@
+{
+  "name": "UBU Expert Directory — ฐานข้อมูลวิทยากร UBU Academy",
+  "description": "ระบบค้นหาฐานข้อมูลวิทยากรและคณาจารย์ มหาวิทยาลัยอุบลราชธานี (UBU Academy) รองรับการค้นหาตามความเชี่ยวชาญ คณะ และหมวดหมู่วิทยากร",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

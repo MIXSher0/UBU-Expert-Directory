@@ -1,0 +1,1016 @@
+<script>
+(() => {
+  'use strict';
+
+  const SPEAKER_RE = /วิทยากร|บรรยาย|อบรม|เสวนา|ผู้ทรงคุณวุฒิ|ที่ปรึกษา|speaker|keynote|workshop|training/i;
+  const DIR_URL_RE = /person\.php\?group=|คณาจารย์|อาจารย์ประจำ|อาจารย์พิเศษ|_Staff|aboutus|human_executive|page=staff/i;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const CATEGORY_NAMES = [
+    'AI และดิจิทัล',
+    'เทคโนโลยีและวิศวกรรม',
+    'ภาษาและการสื่อสาร',
+    'กีฬาและสุขภาพกาย',
+    'ยา สมุนไพร และการแพทย์',
+    'พยาบาลและสาธารณสุข',
+    'เกษตรและอาหาร',
+    'ธุรกิจ การเงิน และการตลาด',
+    'การศึกษาและพัฒนาคน',
+    'กฎหมาย สังคม และศิลป์'
+  ];
+
+  const state = {
+    experts: [],
+    profileUrlCounts: new Map(),
+    query: '',
+    tier: 'all',
+    faculty: '',
+    category: '',
+    sort: 'tier',
+    page: 1,
+    pageSize: 12,
+    theme: 'auto',
+    loading: true,
+    loadError: '',
+    saving: false,
+    editingId: null,
+    deletingId: null,
+    detailId: null
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  const icons = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>',
+    filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10m-7 6h4"></path><circle cx="8" cy="6" r="1.5" fill="currentColor"></circle><circle cx="14" cy="12" r="1.5" fill="currentColor"></circle></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"></path></svg>',
+    building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M10 21v-4h4v4"></path></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"></path></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L7.7 9.6a16 16 0 0 0 6.7 6.7l1.3-1.3a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2Z"></path></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>',
+    cap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 10 10-5 10 5-10 5-10-5Z"></path><path d="M6 12v5c3.5 3 8.5 3 12 0v-5m4-2v6"></path></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-9 0v14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6M10 11v6M14 11v6"></path></svg>'
+  };
+
+  const icon = (name) => icons[name] || '';
+
+  const escapeHtml = (value) =>
+    String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function getSearchTokens() {
+    const raw = state.query.trim();
+    if (!raw) return [];
+    return [...new Set(raw.split(/\s+/).filter(Boolean))].sort((a, b) => b.length - a.length);
+  }
+
+  function highlightText(raw, tokens) {
+    const text = String(raw ?? '');
+    if (!text) return '';
+    if (!tokens || !tokens.length) return escapeHtml(text);
+    const pattern = new RegExp('(' + tokens.map(escapeRegex).join('|') + ')', 'gi');
+    const parts = text.split(pattern);
+    let out = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1) {
+        out += '<mark class="sd-hl">' + escapeHtml(parts[i]) + '</mark>';
+      } else {
+        out += escapeHtml(parts[i]);
+      }
+    }
+    return out;
+  }
+
+  function validExternalUrl(value) {
+    const s = String(value || '').trim();
+    if (!s || s === '-') return false;
+    try {
+      const url = new URL(s);
+      return url.protocol === 'https:' || url.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function extractBareEmail(emailStr) {
+    const first = String(emailStr || '').split(/[,;]+/)[0] || '';
+    return first.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  }
+
+  function validateEmailField(emailStr) {
+    const raw = String(emailStr || '').trim();
+    if (!raw) return true;
+    const parts = raw.split(/[,;]+/).map((s) => s.trim()).filter(Boolean);
+    return parts.every((part) => EMAIL_RE.test(part.replace(/\s*\([^)]*\)\s*$/, '').trim()));
+  }
+
+  function getInitials(name) {
+    let clean = String(name || '').trim();
+    const prefixes = [
+      'ศาสตราจารย์เกียรติคุณ', 'ศาสตราจารย์', 'รองศาสตราจารย์', 'ผู้ช่วยศาสตราจารย์',
+      'ศ.ดร.', 'รศ.ดร.', 'ผศ.ดร.', 'อ.ดร.', 'อ.ภญ.', 'อ.นพ.', 'อ.พญ.',
+      'พญ.', 'นพ.', 'ภญ.', 'ภก.', 'ทพญ.', 'ทพ.', 'ศ.', 'รศ.', 'ผศ.', 'ดร.', 'อ.',
+      'นางสาว', 'นาย', 'นาง', 'Mr.', 'Mrs.', 'Ms.', 'Dr.'
+    ];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < prefixes.length; i++) {
+        if (clean.startsWith(prefixes[i])) {
+          clean = clean.slice(prefixes[i].length).trim();
+          changed = true;
+        }
+      }
+    }
+    const parts = clean.split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map((p) => {
+      const chars = Array.from(p);
+      const letter = chars.find((ch) => /[\u0E01-\u0E2EA-Za-z]/.test(ch));
+      return letter || chars[0] || '';
+    }).join('');
+  }
+
+  function rankExpert(expert) {
+    if (typeof expert.speakerTier === 'number' && !Number.isNaN(expert.speakerTier)) {
+      return expert.speakerTier;
+    }
+    const w = String(expert.works || '').trim();
+    if (!w || w === '-') return 0;
+    return SPEAKER_RE.test(w) ? 2 : 1;
+  }
+
+  const hasSpeakerHistory = (expert) => rankExpert(expert) === 2;
+  const hasAcademicWork = (expert) => rankExpert(expert) === 1;
+
+  function uniqueSorted(items) {
+    return [...new Set(items.map((v) => String(v || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+  }
+
+  function rebuildProfileUrlCounts() {
+    const map = new Map();
+    for (let i = 0; i < state.experts.length; i++) {
+      const u = String(state.experts[i].profileUrl || '').trim();
+      if (validExternalUrl(u)) {
+        map.set(u, (map.get(u) || 0) + 1);
+      }
+    }
+    state.profileUrlCounts = map;
+  }
+
+  function getProfileLinkKind(url) {
+    const clean = String(url || '').trim();
+    if (!validExternalUrl(clean)) return 'none';
+    if ((state.profileUrlCounts.get(clean) || 0) > 1) return 'directory';
+    let decoded = clean;
+    try { decoded = decodeURIComponent(clean); } catch (_) {}
+    if (DIR_URL_RE.test(decoded)) return 'directory';
+    return 'profile';
+  }
+
+  function showToast(message, type) {
+    const container = byId('sd-toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'sd-toast' + (type ? ' sd-toast--' + type : '');
+    el.textContent = message;
+    container.appendChild(el);
+    byId('sd-live-region').textContent = message;
+    setTimeout(() => { el.remove(); }, 3400);
+  }
+
+  /* ==========================================================================
+     DUAL-MODE API CLIENT (GAS google.script.run + Local Preview Backend)
+     ========================================================================== */
+  const isGasEnv = () => typeof google !== 'undefined' && google.script && google.script.run;
+
+  const LocalBackend = (() => {
+    let store = [];
+    let nextNum = 900;
+
+    function initIfNeeded() {
+      if (store.length > 0) return;
+      const raw = (window.__UBU_LOCAL_DATA__ && Array.isArray(window.__UBU_LOCAL_DATA__.experts))
+        ? window.__UBU_LOCAL_DATA__.experts
+        : [];
+      store = raw.map((ex) => {
+        const w = String(ex.works || '').trim();
+        const tier = (!w || w === '-') ? 0 : (SPEAKER_RE.test(w) ? 2 : 1);
+        const rec = Array.isArray(ex.recommendedCategories) ? ex.recommendedCategories.slice() : [];
+        const mainCat = String(ex.mainCategory || '').trim();
+        const cats = [...new Set([mainCat, ...rec].filter(Boolean))];
+        return {
+          id: String(ex.id || ''),
+          fullName: String(ex.fullName || '').trim(),
+          faculty: String(ex.faculty || '').trim(),
+          department: String(ex.department || '').trim(),
+          position: String(ex.position || '').trim(),
+          expertise: String(ex.expertise || '').trim(),
+          works: w === '-' ? '' : w,
+          mainCategory: mainCat,
+          categories: cats,
+          recommendedCategories: rec.filter((c) => c && c !== mainCat),
+          education: String(ex.education || '').trim(),
+          email: String(ex.email || '').trim(),
+          phone: String(ex.phone || '').trim(),
+          profileUrl: String(ex.profileUrl || '').trim(),
+          photoUrl: String(ex.photoUrl || '').trim(),
+          speakerTier: tier,
+          updatedAt: ex.updatedAt || new Date().toISOString()
+        };
+      });
+      nextNum = store.reduce((mx, ex) => {
+        const m = /^UBU-EXP-(\d+)$/.exec(ex.id);
+        return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+      }, 0) + 1;
+    }
+
+    function dupKey(name, faculty) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ') + '||' +
+        String(faculty || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function normalizeRecord(id, payload) {
+      const fullName = String(payload.fullName || '').trim();
+      const faculty = String(payload.faculty || '').trim();
+      const mainCategory = String(payload.mainCategory || '').trim();
+      const rec = Array.isArray(payload.recommendedCategories)
+        ? payload.recommendedCategories.map((c) => String(c || '').trim()).filter((c) => c && c !== mainCategory)
+        : [];
+      const works = String(payload.works || '').trim();
+      const speakerTier = !works ? 0 : (SPEAKER_RE.test(works) ? 2 : 1);
+      return {
+        id: id,
+        fullName: fullName,
+        faculty: faculty,
+        department: String(payload.department || '').trim(),
+        position: String(payload.position || '').trim(),
+        expertise: String(payload.expertise || '').trim(),
+        works: works,
+        mainCategory: mainCategory,
+        categories: [...new Set([mainCategory, ...rec].filter(Boolean))],
+        recommendedCategories: [...new Set(rec)],
+        education: String(payload.education || '').trim(),
+        email: String(payload.email || '').trim(),
+        phone: String(payload.phone || '').trim(),
+        profileUrl: String(payload.profileUrl || '').trim(),
+        photoUrl: String(payload.photoUrl || '').trim(),
+        speakerTier: speakerTier,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    return {
+      getDirectoryData() {
+        initIfNeeded();
+        return Promise.resolve({
+          ok: true,
+          data: {
+            experts: store.map((e) => ({ ...e, categories: [...e.categories], recommendedCategories: [...e.recommendedCategories] }))
+          }
+        });
+      },
+      createExpert(payload) {
+        initIfNeeded();
+        const key = dupKey(payload.fullName, payload.faculty);
+        const dup = store.find((e) => dupKey(e.fullName, e.faculty) === key);
+        if (dup) {
+          return Promise.resolve({ ok: false, errorCode: 'DUPLICATE', message: 'พบรายชื่อซ้ำในคณะเดียวกัน (' + dup.id + ')' });
+        }
+        const id = 'UBU-EXP-' + String(nextNum++).padStart(4, '0');
+        const created = normalizeRecord(id, payload);
+        store.unshift(created);
+        return Promise.resolve({ ok: true, data: { ...created } });
+      },
+      updateExpert(expertId, payload) {
+        initIfNeeded();
+        const idx = store.findIndex((e) => e.id === expertId);
+        if (idx === -1) {
+          return Promise.resolve({ ok: false, errorCode: 'NOT_FOUND', message: 'ไม่พบข้อมูลที่ต้องการแก้ไข' });
+        }
+        const key = dupKey(payload.fullName, payload.faculty);
+        const dup = store.find((e) => e.id !== expertId && dupKey(e.fullName, e.faculty) === key);
+        if (dup) {
+          return Promise.resolve({ ok: false, errorCode: 'DUPLICATE', message: 'ชื่อและคณะซ้ำกับรายการที่มีอยู่ (' + dup.id + ')' });
+        }
+        const updated = normalizeRecord(expertId, payload);
+        store[idx] = updated;
+        return Promise.resolve({ ok: true, data: { ...updated } });
+      },
+      deleteExpert(expertId) {
+        initIfNeeded();
+        const idx = store.findIndex((e) => e.id === expertId);
+        if (idx === -1) {
+          return Promise.resolve({ ok: false, errorCode: 'NOT_FOUND', message: 'ไม่พบข้อมูลที่ต้องการลบ' });
+        }
+        const removed = store.splice(idx, 1)[0];
+        return Promise.resolve({ ok: true, data: { deleted: true, id: removed.id, fullName: removed.fullName } });
+      }
+    };
+  })();
+
+  function runGas(methodName, args) {
+    return new Promise((resolve, reject) => {
+      const runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้')));
+      runner[methodName].apply(runner, args || []);
+    });
+  }
+
+  const ApiClient = {
+    getDirectoryData() {
+      if (isGasEnv()) return runGas('getDirectoryData', []);
+      if (window.__UBU_LOCAL_PREVIEW__ === true) return LocalBackend.getDirectoryData();
+      return Promise.resolve({ ok: true, data: { experts: [] } });
+    },
+    createExpert(payload) {
+      if (isGasEnv()) return runGas('createExpert', [payload]);
+      if (window.__UBU_LOCAL_PREVIEW__ === true) return LocalBackend.createExpert(payload);
+      return LocalBackend.createExpert(payload);
+    },
+    updateExpert(id, payload) {
+      if (isGasEnv()) return runGas('updateExpert', [id, payload]);
+      if (window.__UBU_LOCAL_PREVIEW__ === true) return LocalBackend.updateExpert(id, payload);
+      return LocalBackend.updateExpert(id, payload);
+    },
+    deleteExpert(id) {
+      if (isGasEnv()) return runGas('deleteExpert', [id]);
+      if (window.__UBU_LOCAL_PREVIEW__ === true) return LocalBackend.deleteExpert(id);
+      return LocalBackend.deleteExpert(id);
+    }
+  };
+
+  /* ==========================================================================
+     FILTERING, RANKING & RENDERING
+     ========================================================================== */
+  function filteredExperts() {
+    const tokens = getSearchTokens();
+    const lowerTokens = tokens.map((t) => t.toLocaleLowerCase('th-TH'));
+
+    const rows = state.experts.filter((expert) => {
+      if (state.faculty && expert.faculty !== state.faculty) return false;
+      if (state.category) {
+        const cats = expert.categories || [expert.mainCategory, ...(expert.recommendedCategories || [])];
+        if (!cats.includes(state.category)) return false;
+      }
+      if (state.tier === 'speaker' && !hasSpeakerHistory(expert)) return false;
+      if (state.tier === 'academic' && !hasAcademicWork(expert)) return false;
+      if (lowerTokens.length > 0) {
+        const searchable = [
+          expert.id,
+          expert.fullName,
+          expert.position,
+          expert.faculty,
+          expert.department,
+          expert.mainCategory,
+          ...(expert.recommendedCategories || []),
+          expert.expertise,
+          expert.works,
+          expert.education,
+          expert.email
+        ].join(' ').toLocaleLowerCase('th-TH');
+        for (let i = 0; i < lowerTokens.length; i++) {
+          if (searchable.indexOf(lowerTokens[i]) === -1) return false;
+        }
+      }
+      return true;
+    });
+
+    return rows.sort((a, b) => {
+      if (state.sort === 'name_asc') return a.fullName.localeCompare(b.fullName, 'th');
+      if (state.sort === 'name_desc') return b.fullName.localeCompare(a.fullName, 'th');
+      if (state.sort === 'faculty_asc') {
+        return a.faculty.localeCompare(b.faculty, 'th') || a.fullName.localeCompare(b.fullName, 'th');
+      }
+      return rankExpert(b) - rankExpert(a) || a.fullName.localeCompare(b.fullName, 'th');
+    });
+  }
+
+  function fillSelect(select, placeholder, items, selected) {
+    select.innerHTML =
+      `<option value="">${escapeHtml(placeholder)}</option>` +
+      items.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+    select.value = items.includes(selected) ? selected : '';
+  }
+
+  function fillDatalist(datalist, items) {
+    if (!datalist) return;
+    datalist.innerHTML = items.map((item) => `<option value="${escapeHtml(item)}"></option>`).join('');
+  }
+
+  function renderAvatar(expert, detailMode) {
+    const cls = 'sd-avatar' + (detailMode ? ' sd-avatar--detail' : '');
+    const initials = getInitials(expert.fullName);
+    const fallback = initials ? escapeHtml(initials) : icon('user');
+    if (validExternalUrl(expert.photoUrl)) {
+      return (
+        `<span class="${cls} sd-avatar--photo">` +
+          `<img src="${escapeHtml(expert.photoUrl)}" alt="รูปโปรไฟล์ของ ${escapeHtml(expert.fullName)}" loading="lazy" referrerpolicy="no-referrer">` +
+          `<span aria-hidden="true">${fallback}</span>` +
+        `</span>`
+      );
+    }
+    return `<span class="${cls}"><span aria-hidden="true">${fallback}</span></span>`;
+  }
+
+  function attachAvatarErrorFallback(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.sd-avatar img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const parent = img.parentElement;
+        if (parent) parent.classList.remove('sd-avatar--photo');
+        img.remove();
+      }, { once: true });
+    });
+  }
+
+  function renderBadge(expert) {
+    if (hasSpeakerHistory(expert)) {
+      return `<span class="sd-badge sd-badge--speaker">${icon('mic')} มีประวัติวิทยากร</span>`;
+    }
+    if (hasAcademicWork(expert)) {
+      return `<span class="sd-badge sd-badge--academic">${icon('book')} มีผลงานวิชาการ</span>`;
+    }
+    return '';
+  }
+
+  function renderCategoryTags(expert, tokens) {
+    const values = [expert.mainCategory, ...(expert.recommendedCategories || [])].filter(Boolean);
+    return (
+      values.slice(0, 3).map((item, idx) =>
+        `<span class="sd-tag${idx === 0 ? ' sd-tag--main' : ''}">${highlightText(item, tokens)}</span>`
+      ).join('') +
+      (values.length > 3 ? `<span class="sd-tag">+${values.length - 3}</span>` : '')
+    );
+  }
+
+  function renderCard(expert, tokens) {
+    const badge = renderBadge(expert);
+    const linkKind = getProfileLinkKind(expert.profileUrl);
+    const contactIcons =
+      (expert.email ? `<span title="มีอีเมลติดต่อ">${icon('mail')}</span>` : '') +
+      (expert.phone ? `<span title="มีเบอร์สำนักงาน">${icon('phone')}</span>` : '') +
+      (linkKind === 'profile' ? `<span title="มีลิงก์โปรไฟล์ทางการ">${icon('external')}</span>` : '') +
+      (linkKind === 'directory' ? `<span title="มีลิงก์ทำเนียบรวมคณะ">${icon('external')}</span>` : '');
+
+    const showWorksSnippet = expert.works && (tokens.length > 0 || hasSpeakerHistory(expert));
+    const worksHtml = showWorksSnippet
+      ? `<p class="sd-card__works"><span>${highlightText(expert.works, tokens)}</span></p>`
+      : '';
+
+    return (
+      `<article class="sd-card" data-card-id="${escapeHtml(expert.id)}">` +
+        `<div class="sd-card__top">` +
+          renderAvatar(expert, false) +
+          `<div class="sd-card__identity">` +
+            (badge ? `<div class="sd-badges">${badge}</div>` : '') +
+            `<h3 class="sd-card__name">${highlightText(expert.fullName, tokens)}</h3>` +
+            (expert.position ? `<p class="sd-card__position">${highlightText(expert.position, tokens)}</p>` : '') +
+          `</div>` +
+        `</div>` +
+        `<div class="sd-card__organization">${icon('building')}<span>${highlightText(expert.faculty, tokens)}${expert.department ? `<span class="sd-card__department"> · ${highlightText(expert.department, tokens)}</span>` : ''}</span></div>` +
+        (expert.expertise ? `<p class="sd-card__expertise">${highlightText(expert.expertise, tokens)}</p>` : '') +
+        worksHtml +
+        `<div class="sd-card__tags">${renderCategoryTags(expert, tokens)}</div>` +
+        `<div class="sd-card__footer">` +
+          `<span class="sd-card__contact">${contactIcons || '<span>ข้อมูลติดต่อไม่ได้ระบุ</span>'}</span>` +
+          `<button class="sd-link-button" type="button" data-action="details" data-id="${escapeHtml(expert.id)}">ดูโปรไฟล์ ›</button>` +
+        `</div>` +
+      `</article>`
+    );
+  }
+
+  function renderLoadingState() {
+    byId('sd-total').textContent = '-- ราย';
+    byId('sd-search-count').textContent = 'กำลังโหลด...';
+    byId('sd-results-summary').textContent = 'กำลังโหลดข้อมูลวิทยากรจากฐานข้อมูล...';
+    byId('sd-page-size-wrap').hidden = true;
+    byId('sd-pagination').hidden = true;
+    const skeletons = Array.from({ length: 6 }, () => '<div class="sd-skeleton-card" aria-hidden="true"></div>').join('');
+    byId('sd-results-content').innerHTML = `<div class="sd-card-grid">${skeletons}</div>`;
+  }
+
+  function render() {
+    if (state.loading) {
+      renderLoadingState();
+      return;
+    }
+
+    if (state.loadError) {
+      byId('sd-total').textContent = '0 ราย';
+      byId('sd-search-count').textContent = '0 รายการ';
+      byId('sd-results-summary').textContent = 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+      byId('sd-page-size-wrap').hidden = true;
+      byId('sd-pagination').hidden = true;
+      byId('sd-results-content').innerHTML =
+        `<div class="sd-empty-state">` +
+          `<div class="sd-empty-icon">${icon('search')}</div>` +
+          `<h3>ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้</h3>` +
+          `<p>${escapeHtml(state.loadError)}</p>` +
+          `<button class="sd-button sd-button--primary" type="button" data-action="retry-load">ลองโหลดใหม่</button>` +
+        `</div>`;
+      return;
+    }
+
+    const faculties = uniqueSorted(state.experts.map((e) => e.faculty));
+    const categories = uniqueSorted(state.experts.flatMap((e) => [e.mainCategory, ...(e.recommendedCategories || [])]));
+    fillSelect(byId('sd-faculty'), 'ทุกคณะ / หน่วยงาน', faculties, state.faculty);
+    fillSelect(byId('sd-category'), 'ทุกหมวดความเชี่ยวชาญ', categories, state.category);
+    fillDatalist(byId('sd-faculty-datalist'), faculties);
+    fillDatalist(byId('sd-category-datalist'), uniqueSorted([...CATEGORY_NAMES, ...categories]));
+
+    const tokens = getSearchTokens();
+    const filtered = filteredExperts();
+    const pages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+    state.page = Math.min(state.page, pages);
+    const rows = filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+    const activeCount = Number(Boolean(state.faculty)) + Number(Boolean(state.category)) + Number(state.tier !== 'all');
+    byId('sd-total').textContent = `${state.experts.length.toLocaleString('th-TH')} ราย`;
+    byId('sd-search-count').textContent = `${filtered.length.toLocaleString('th-TH')} รายการ`;
+    if (byId('sd-query').value !== state.query) byId('sd-query').value = state.query;
+    byId('sd-clear-query').hidden = !state.query;
+    byId('sd-filter-count').hidden = !activeCount;
+    byId('sd-filter-count').textContent = String(activeCount);
+    byId('sd-reset-filters').hidden = !activeCount;
+    byId('sd-page-size-wrap').hidden = filtered.length <= 12;
+    byId('sd-page-size').value = String(state.pageSize);
+
+    document.querySelectorAll('[data-tier]').forEach((btn) => {
+      const active = btn.dataset.tier === state.tier;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    const chipWrap = byId('sd-category-chips');
+    chipWrap.hidden = categories.length === 0;
+    chipWrap.innerHTML = categories.length
+      ? `<span class="sd-category-chips__label">${icon('filter')} หมวดแนะนำ</span>` +
+        categories.slice(0, 10).map((item) =>
+          `<button type="button" class="sd-chip${state.category === item ? ' is-active' : ''}" aria-pressed="${state.category === item}" data-category-chip="${escapeHtml(item)}">${escapeHtml(item)}</button>`
+        ).join('')
+      : '';
+
+    const contentEl = byId('sd-results-content');
+    if (state.experts.length === 0) {
+      byId('sd-results-summary').textContent = 'ยังไม่มีรายชื่อในฐานข้อมูล';
+      contentEl.innerHTML =
+        `<div class="sd-empty-state sd-empty-state--first">` +
+          `<div class="sd-empty-icon">${icon('cap')}</div>` +
+          `<span class="sd-eyebrow">เริ่มต้นสารบบของคุณ</span>` +
+          `<h3>ยังไม่มีรายชื่อวิทยากร</h3>` +
+          `<p>กดปุ่มเพิ่มข้อมูลเพื่อบันทึกรายชื่อวิทยากรลงฐานข้อมูล Google Sheets</p>` +
+          `<button class="sd-button sd-button--primary" type="button" data-action="add"><span aria-hidden="true">＋</span> เพิ่มรายชื่อคนแรก</button>` +
+        `</div>`;
+    } else if (!filtered.length) {
+      byId('sd-results-summary').textContent = 'ไม่พบรายชื่อที่ตรงกับเงื่อนไข';
+      contentEl.innerHTML =
+        `<div class="sd-empty-state">` +
+          `<div class="sd-empty-icon">${icon('search')}</div>` +
+          `<h3>ไม่พบรายชื่อที่ตรงกับเงื่อนไข</h3>` +
+          `<p>ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายชื่อทั้งหมด</p>` +
+          `<button class="sd-button sd-button--primary" type="button" data-action="reset">แสดงรายชื่อทั้งหมด</button>` +
+        `</div>`;
+    } else {
+      const start = (state.page - 1) * state.pageSize + 1;
+      const end = Math.min(state.page * state.pageSize, filtered.length);
+      byId('sd-results-summary').textContent =
+        `แสดง ${start.toLocaleString('th-TH')}–${end.toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} รายชื่อ`;
+      contentEl.innerHTML = `<div class="sd-card-grid">${rows.map((e) => renderCard(e, tokens)).join('')}</div>`;
+      attachAvatarErrorFallback(contentEl);
+    }
+
+    byId('sd-pagination').hidden = pages <= 1;
+    byId('sd-page-label').textContent = `หน้า ${state.page.toLocaleString('th-TH')} / ${pages.toLocaleString('th-TH')}`;
+    const prev = document.querySelector('[data-action="previous"]');
+    const next = document.querySelector('[data-action="next"]');
+    if (prev) prev.disabled = state.page <= 1;
+    if (next) next.disabled = state.page >= pages;
+  }
+
+  function resetFilters() {
+    state.query = '';
+    state.tier = 'all';
+    state.faculty = '';
+    state.category = '';
+    state.sort = 'tier';
+    state.page = 1;
+    byId('sd-sort').value = 'tier';
+    render();
+  }
+
+  /* ==========================================================================
+     THEME MANAGEMENT (Auto / Light / Dark)
+     ========================================================================== */
+  function setTheme(theme) {
+    state.theme = theme;
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    try {
+      if (theme === 'auto') localStorage.removeItem('ubu_mint_theme');
+      else localStorage.setItem('ubu_mint_theme', theme);
+    } catch (_) {}
+    const label = theme === 'auto' ? 'อัตโนมัติ' : theme === 'light' ? 'สว่าง' : 'มืด';
+    const isDarkNow = theme === 'dark' || (theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    byId('sd-theme-text').textContent = label;
+    byId('sd-theme-icon').innerHTML = icon(isDarkNow ? 'moon' : 'sun');
+    byId('sd-theme-toggle').setAttribute('aria-label', `โหมดสี: ${label} คลิกเพื่อเปลี่ยน`);
+  }
+
+  /* ==========================================================================
+     MODALS: DETAIL, FORM (ADD/EDIT), DELETE CONFIRMATION
+     ========================================================================== */
+  function syncBodyScrollLock() {
+    const anyOpen =
+      !byId('sd-form-backdrop').hidden ||
+      !byId('sd-detail-backdrop').hidden ||
+      !byId('sd-confirm-backdrop').hidden;
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
+  function showFormError(msg) {
+    const box = byId('sd-form-error');
+    if (!msg) {
+      box.hidden = true;
+      box.textContent = '';
+    } else {
+      box.hidden = false;
+      box.textContent = msg;
+    }
+  }
+
+  function openForm(id) {
+    state.editingId = id || null;
+    const form = byId('sd-expert-form');
+    form.reset();
+    showFormError('');
+    const expert = id ? state.experts.find((item) => item.id === id) : null;
+    byId('sd-form-title').textContent = expert ? 'แก้ไขข้อมูลวิทยากร' : 'เพิ่มข้อมูลวิทยากร';
+    if (expert) {
+      const keys = ['fullName', 'position', 'faculty', 'department', 'mainCategory', 'expertise', 'works', 'education', 'email', 'phone', 'profileUrl', 'photoUrl'];
+      keys.forEach((key) => {
+        if (form.elements[key]) form.elements[key].value = expert[key] || '';
+      });
+      form.elements.recommendedCategoriesText.value = (expert.recommendedCategories || []).join(', ');
+    }
+    byId('sd-form-backdrop').hidden = false;
+    syncBodyScrollLock();
+    form.elements.fullName.focus();
+  }
+
+  function closeForm() {
+    if (state.saving) return;
+    byId('sd-form-backdrop').hidden = true;
+    state.editingId = null;
+    showFormError('');
+    syncBodyScrollLock();
+  }
+
+  function detailSection(title, text, tokens) {
+    return text
+      ? `<section class="sd-detail-section"><h3>${escapeHtml(title)}</h3><div>${highlightText(text, tokens)}</div></section>`
+      : '';
+  }
+
+  function openDetail(id) {
+    const expert = state.experts.find((item) => item.id === id);
+    if (!expert) return;
+    state.detailId = id;
+    const tokens = getSearchTokens();
+    const badge = renderBadge(expert);
+    const linkKind = getProfileLinkKind(expert.profileUrl);
+    const bareMail = extractBareEmail(expert.email);
+
+    const contactItems = [
+      expert.email
+        ? `<a href="mailto:${encodeURIComponent(bareMail)}">${icon('mail')}<span><small>อีเมล</small>${highlightText(expert.email, tokens)}</span></a>`
+        : '',
+      expert.phone
+        ? `<a href="tel:${encodeURIComponent(expert.phone)}">${icon('phone')}<span><small>โทรศัพท์</small>${escapeHtml(expert.phone)}</span></a>`
+        : '',
+      linkKind === 'profile'
+        ? `<a href="${escapeHtml(expert.profileUrl)}" target="_blank" rel="noopener noreferrer">${icon('external')}<span><small>โปรไฟล์หน่วยงาน</small>เปิดลิงก์โปรไฟล์</span></a>`
+        : linkKind === 'directory'
+          ? `<a href="${escapeHtml(expert.profileUrl)}" target="_blank" rel="noopener noreferrer">${icon('external')}<span><small>ทำเนียบรวมคณะ</small>ดูหน้าทำเนียบรวมคณะ</span></a>`
+          : ''
+    ].filter(Boolean).join('');
+
+    const tags = [expert.mainCategory, ...(expert.recommendedCategories || [])]
+      .filter(Boolean)
+      .map((tag, idx) => `<span class="sd-tag${idx === 0 ? ' sd-tag--main' : ''}">${highlightText(tag, tokens)}</span>`)
+      .join('');
+
+    const modalEl = byId('sd-detail-modal');
+    modalEl.innerHTML =
+      `<div class="sd-modal__header">` +
+        `<div><span class="sd-eyebrow">UBU SPEAKER DIRECTORY</span><h2 id="sd-detail-title">ข้อมูลวิทยากรและประวัติความเชี่ยวชาญ</h2></div>` +
+        `<button class="sd-icon-button" type="button" data-action="close-detail" aria-label="ปิดหน้าต่างรายละเอียด">×</button>` +
+      `</div>` +
+      `<div class="sd-detail-body">` +
+        `<div class="sd-detail-hero">` +
+          renderAvatar(expert, true) +
+          `<div>` +
+            (badge ? `<div class="sd-badges">${badge}</div>` : '') +
+            `<h3>${highlightText(expert.fullName, tokens)}</h3>` +
+            (expert.position ? `<p>${highlightText(expert.position, tokens)}</p>` : '') +
+            `<p class="sd-detail-org">${icon('building')} <span>${highlightText(expert.faculty, tokens)}${expert.department ? ` · ${highlightText(expert.department, tokens)}` : ''}</span></p>` +
+          `</div>` +
+        `</div>` +
+        (tags ? `<section class="sd-detail-section"><h3>หมวดวิทยากรหลัก / หมวดแนะนำ</h3><div class="sd-detail-tags">${tags}</div></section>` : '') +
+        detailSection('ความเชี่ยวชาญ / สาขาที่สอน', expert.expertise, tokens) +
+        detailSection('ผลงาน / ประวัติการเป็นวิทยากร', expert.works, tokens) +
+        detailSection('วุฒิการศึกษา', expert.education, tokens) +
+        (contactItems ? `<div class="sd-detail-contact">${contactItems}</div>` : '') +
+        `<div class="sd-detail-actions">` +
+          `<button class="sd-button sd-button--quiet" type="button" data-action="delete" data-id="${escapeHtml(expert.id)}">ลบข้อมูล</button>` +
+          `<button class="sd-button sd-button--primary" type="button" data-action="edit" data-id="${escapeHtml(expert.id)}">แก้ไขข้อมูล</button>` +
+        `</div>` +
+      `</div>`;
+
+    attachAvatarErrorFallback(modalEl);
+    byId('sd-detail-backdrop').hidden = false;
+    syncBodyScrollLock();
+  }
+
+  function closeDetail() {
+    byId('sd-detail-backdrop').hidden = true;
+    state.detailId = null;
+    syncBodyScrollLock();
+  }
+
+  function openConfirmDelete(id) {
+    const expert = state.experts.find((item) => item.id === id);
+    if (!expert) return;
+    state.deletingId = id;
+    byId('sd-confirm-name').textContent = expert.fullName;
+    byId('sd-confirm-backdrop').hidden = false;
+    syncBodyScrollLock();
+    byId('sd-confirm-delete').focus();
+  }
+
+  function closeConfirmDelete() {
+    if (state.saving) return;
+    byId('sd-confirm-backdrop').hidden = true;
+    state.deletingId = null;
+    syncBodyScrollLock();
+  }
+
+  /* ==========================================================================
+     DATA LOADING & CRUD HANDLERS
+     ========================================================================== */
+  async function loadDirectory() {
+    state.loading = true;
+    state.loadError = '';
+    render();
+    try {
+      const res = await ApiClient.getDirectoryData();
+      if (!res || !res.ok || !res.data) {
+        throw new Error((res && res.message) || 'ไม่สามารถโหลดข้อมูลได้');
+      }
+      state.experts = Array.isArray(res.data.experts) ? res.data.experts : [];
+      rebuildProfileUrlCounts();
+      state.loading = false;
+      render();
+    } catch (err) {
+      state.loading = false;
+      state.loadError = err && err.message ? err.message : 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+      render();
+    }
+  }
+
+  async function handleFormSubmit(event) {
+    event.preventDefault();
+    if (state.saving) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const recommendedCategories = [...new Set(
+      String(data.get('recommendedCategoriesText') || '')
+        .split(/[,،;|]+/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+    )];
+    const fields = {};
+    const fieldKeys = ['fullName', 'position', 'faculty', 'department', 'mainCategory', 'expertise', 'works', 'education', 'email', 'phone', 'profileUrl', 'photoUrl'];
+    fieldKeys.forEach((key) => {
+      fields[key] = String(data.get(key) || '').trim();
+    });
+
+    if (!fields.fullName) { showFormError('กรุณาระบุชื่อ-นามสกุล'); form.elements.fullName.focus(); return; }
+    if (!fields.faculty) { showFormError('กรุณาระบุคณะ / หน่วยงาน'); form.elements.faculty.focus(); return; }
+    if (!fields.mainCategory) { showFormError('กรุณาระบุหมวดวิทยากรหลัก'); form.elements.mainCategory.focus(); return; }
+    if (fields.email && !validateEmailField(fields.email)) {
+      showFormError('รูปแบบอีเมลไม่ถูกต้อง');
+      form.elements.email.focus();
+      return;
+    }
+    if (fields.profileUrl && !validExternalUrl(fields.profileUrl)) {
+      showFormError('ลิงก์โปรไฟล์ต้องขึ้นต้นด้วย http:// หรือ https://');
+      form.elements.profileUrl.focus();
+      return;
+    }
+    if (fields.photoUrl && !validExternalUrl(fields.photoUrl)) {
+      showFormError('ลิงก์รูปโปรไฟล์ต้องขึ้นต้นด้วย http:// หรือ https://');
+      form.elements.photoUrl.focus();
+      return;
+    }
+
+    showFormError('');
+    state.saving = true;
+    const submitBtn = byId('sd-form-submit');
+    submitBtn.disabled = true;
+    const origText = submitBtn.innerHTML;
+    submitBtn.textContent = 'กำลังบันทึก...';
+
+    try {
+      const payload = { ...fields, recommendedCategories };
+      const res = state.editingId
+        ? await ApiClient.updateExpert(state.editingId, payload)
+        : await ApiClient.createExpert(payload);
+
+      if (!res || !res.ok || !res.data) {
+        showFormError((res && res.message) || 'ไม่สามารถบันทึกข้อมูลได้');
+        return;
+      }
+
+      if (state.editingId) {
+        state.experts = state.experts.map((ex) => ex.id === state.editingId ? res.data : ex);
+        showToast('บันทึกการแก้ไขเรียบร้อยแล้ว', 'success');
+      } else {
+        state.experts.unshift(res.data);
+        state.page = 1;
+        showToast('เพิ่มข้อมูลวิทยากรเรียบร้อยแล้ว', 'success');
+      }
+      rebuildProfileUrlCounts();
+      state.saving = false;
+      closeForm();
+      render();
+    } catch (err) {
+      showFormError(err && err.message ? err.message : 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+    } finally {
+      state.saving = false;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origText;
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (state.saving || !state.deletingId) return;
+    const targetId = state.deletingId;
+    state.saving = true;
+    const delBtn = byId('sd-confirm-delete');
+    delBtn.disabled = true;
+    const origText = delBtn.textContent;
+    delBtn.textContent = 'กำลังลบ...';
+
+    try {
+      const res = await ApiClient.deleteExpert(targetId);
+      if (!res || !res.ok) {
+        showToast((res && res.message) || 'ไม่สามารถลบข้อมูลได้', 'error');
+        return;
+      }
+      state.experts = state.experts.filter((ex) => ex.id !== targetId);
+      rebuildProfileUrlCounts();
+      state.saving = false;
+      closeConfirmDelete();
+      closeDetail();
+      render();
+      showToast('ลบข้อมูลเรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      showToast(err && err.message ? err.message : 'เกิดข้อผิดพลาดในการลบข้อมูล', 'error');
+    } finally {
+      state.saving = false;
+      delBtn.disabled = false;
+      delBtn.textContent = origText;
+    }
+  }
+
+  /* ==========================================================================
+     EVENT BINDINGS & BOOTSTRAP
+     ========================================================================== */
+  byId('sd-search-icon').innerHTML = icon('search');
+  byId('sd-filter-icon').innerHTML = icon('filter');
+  byId('sd-confirm-icon').innerHTML = icon('trash');
+
+  let searchTimer = null;
+  byId('sd-query').addEventListener('input', (event) => {
+    state.query = event.target.value;
+    state.page = 1;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 60);
+  });
+
+  byId('sd-clear-query').addEventListener('click', () => {
+    state.query = '';
+    state.page = 1;
+    byId('sd-query').focus();
+    render();
+  });
+
+  byId('sd-filter-toggle').addEventListener('click', () => {
+    const panel = byId('sd-filter-panel');
+    const open = panel.hidden;
+    panel.hidden = !open;
+    const btn = byId('sd-filter-toggle');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.classList.toggle('is-open', open);
+  });
+
+  byId('sd-faculty').addEventListener('change', (e) => { state.faculty = e.target.value; state.page = 1; render(); });
+  byId('sd-category').addEventListener('change', (e) => { state.category = e.target.value; state.page = 1; render(); });
+  byId('sd-sort').addEventListener('change', (e) => { state.sort = e.target.value; state.page = 1; render(); });
+  byId('sd-page-size').addEventListener('change', (e) => { state.pageSize = Number(e.target.value) || 12; state.page = 1; render(); });
+  byId('sd-reset-filters').addEventListener('click', resetFilters);
+  byId('sd-theme-toggle').addEventListener('click', () => {
+    setTheme(state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto');
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) {
+      mq.addEventListener('change', () => { if (state.theme === 'auto') setTheme('auto'); });
+    }
+  }
+
+  document.querySelectorAll('[data-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tier = btn.dataset.tier;
+      state.page = 1;
+      render();
+    });
+  });
+
+  byId('sd-expert-form').addEventListener('submit', handleFormSubmit);
+
+  document.addEventListener('click', (event) => {
+    const actionBtn = event.target.closest('[data-action]');
+    if (actionBtn) {
+      const { action, id } = actionBtn.dataset;
+      if (action === 'add') openForm();
+      if (action === 'close-form') closeForm();
+      if (action === 'close-detail') closeDetail();
+      if (action === 'close-confirm') closeConfirmDelete();
+      if (action === 'details') openDetail(id);
+      if (action === 'edit') { closeDetail(); openForm(id); }
+      if (action === 'delete') openConfirmDelete(id);
+      if (action === 'confirm-delete') handleConfirmDelete();
+      if (action === 'reset') resetFilters();
+      if (action === 'retry-load') loadDirectory();
+      if (action === 'previous' && state.page > 1) {
+        state.page -= 1;
+        render();
+        byId('sd-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (action === 'next') {
+        state.page += 1;
+        render();
+        byId('sd-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    const chip = event.target.closest('[data-category-chip]');
+    if (chip) {
+      state.category = state.category === chip.dataset.categoryChip ? '' : chip.dataset.categoryChip;
+      state.page = 1;
+      render();
+      return;
+    }
+
+    const card = event.target.closest('.sd-card[data-card-id]');
+    if (card) {
+      openDetail(card.dataset.cardId);
+      return;
+    }
+
+    if (event.target === byId('sd-confirm-backdrop')) closeConfirmDelete();
+    else if (event.target === byId('sd-form-backdrop')) closeForm();
+    else if (event.target === byId('sd-detail-backdrop')) closeDetail();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (!byId('sd-confirm-backdrop').hidden) closeConfirmDelete();
+      else if (!byId('sd-form-backdrop').hidden) closeForm();
+      else if (!byId('sd-detail-backdrop').hidden) closeDetail();
+    }
+  });
+
+  try {
+    const saved = localStorage.getItem('ubu_mint_theme');
+    setTheme(saved === 'light' || saved === 'dark' ? saved : 'auto');
+  } catch (_) {
+    setTheme('auto');
+  }
+
+  loadDirectory();
+})();
+</script>
