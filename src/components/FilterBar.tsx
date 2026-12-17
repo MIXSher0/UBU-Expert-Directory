@@ -75,7 +75,7 @@ export function FilterBar({
       {/* Search Box + Collapsible Filter Toggle Button */}
       <div className="flex flex-col gap-2.5">
         <div className="flex items-stretch gap-2.5">
-          <label className="flex min-h-[54px] min-w-0 flex-1 items-center gap-3 rounded-2xl border-[1.5px] border-[#D6E2FF] bg-[#F8FAFC] px-4 py-1.5 transition-all focus-within:border-[#21409A] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#21409A]/12">
+          <label className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 rounded-2xl border-2 border-[#21409A]/50 bg-gradient-to-r from-[#EEF3FF] via-[#FDF0F7] to-[#FEF9DB] px-4 py-1.5 shadow-[0_4px_14px_rgba(33,64,154,0.08)] transition-all focus-within:border-[#21409A] focus-within:from-[#E6EEFF] focus-within:via-[#FCEAF4] focus-within:to-[#FFF6CC] focus-within:ring-4 focus-within:ring-[#21409A]/15">
             <Search className="h-5 w-5 shrink-0 text-[#21409A]" aria-hidden="true" />
             <input
               type="search"
@@ -83,21 +83,21 @@ export function FilterBar({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="ค้นหาชื่อ-นามสกุล, คณะ, สาขาวิชา, ความเชี่ยวชาญ, ผลงาน หรือรหัสวิทยากร (เช่น การตลาด ดิจิทัล)..."
               aria-label="ค้นหาวิทยากร"
-              className="min-w-0 flex-1 border-0 bg-transparent px-1 py-1.5 text-[0.95rem] text-slate-900 outline-none placeholder:text-slate-400 sm:text-base"
+              className="min-w-0 flex-1 border-0 bg-transparent px-1 py-1.5 text-[0.95rem] text-slate-900 outline-none placeholder:text-slate-500 sm:text-base"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
                 aria-label="ล้างคำค้นหา"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200/70 text-slate-500 transition-colors hover:bg-[#FDF0F7] hover:text-[#E6007E]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/80 text-slate-500 transition-colors hover:bg-[#FDF0F7] hover:text-[#E6007E]"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
             <span
               aria-live="polite"
-              className="hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[#D6E2FF] bg-[#EEF3FF] px-3 py-1 text-[0.8rem] font-semibold tabular-nums text-[#21409A] sm:inline-flex"
+              className="hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[#C6D8FF] bg-white/85 px-3 py-1 text-[0.8rem] font-semibold tabular-nums text-[#21409A] sm:inline-flex"
             >
               {loading ? '-- รายการ' : `${filteredCount.toLocaleString('th-TH')} รายการ`}
             </span>
@@ -109,18 +109,18 @@ export function FilterBar({
             onClick={() => setPanelOpen((prev) => !prev)}
             aria-expanded={panelOpen}
             aria-controls="ubu-collapsible-filters"
-            className={`inline-flex min-h-[54px] shrink-0 items-center justify-center gap-2 rounded-2xl border-[1.5px] px-4 text-[0.9rem] font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A] sm:px-5 ${
+            className={`inline-flex min-h-[56px] shrink-0 items-center justify-center gap-2 rounded-2xl border-[1.5px] px-4 text-[0.9rem] font-semibold shadow-xs transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A] sm:px-5 ${
               panelOpen
-                ? 'border-[#21409A] bg-[#EEF3FF] text-[#21409A]'
+                ? 'border-[#21409A] bg-[#D8E5FF] text-[#1A337D] hover:bg-[#CADBFF]'
                 : activeFilterCount > 0
-                  ? 'border-[#F9C2E0] bg-[#FDF0F7] text-[#E6007E] hover:border-[#E6007E]'
-                  : 'border-[#E5EBF5] bg-white text-[#21409A] hover:border-[#21409A] hover:bg-[#EEF3FF]'
+                  ? 'border-[#F49AC9] bg-[#FCE7F3] text-[#C8006E] hover:border-[#E6007E] hover:bg-[#FAD6EA]'
+                  : 'border-[#9BB4F0] bg-[#E8EFFE] text-[#21409A] hover:border-[#21409A] hover:bg-[#DCE7FF]'
             }`}
           >
             <SlidersHorizontal className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             <span>ตัวกรอง</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E6007E] px-1.5 text-[0.74rem] font-semibold tabular-nums text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E6007E] px-1.5 text-[0.74rem] font-bold tabular-nums text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -314,7 +314,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={() => setPanelOpen(false)}
-              className="text-[0.8rem] font-medium text-slate-500 hover:text-[#21409A]"
+              className="inline-flex min-h-[34px] items-center rounded-full border border-[#21409A]/35 bg-white px-3.5 py-1 text-[0.8rem] font-semibold text-[#21409A] transition-colors hover:bg-[#21409A] hover:text-white"
             >
               พับตัวกรองเก็บ
             </button>

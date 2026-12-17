@@ -157,8 +157,8 @@ export function ExpertFormModal({
           <div className="min-w-0">
             <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/90">
               {mode === 'edit' && initialExpert
-                ? `UBU ACADEMY · ${initialExpert.id}`
-                : 'UBU ACADEMY · ADD EXPERT'}
+                ? `INCAS UBU · ${initialExpert.id}`
+                : 'INCAS UBU · ADD EXPERT'}
             </span>
             <h2
               id="ubu-expert-form-title"

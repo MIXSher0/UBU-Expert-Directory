@@ -97,11 +97,11 @@ export function ExecutiveDashboard({
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[0.68rem] font-bold tracking-[0.14em] text-white/90">
-                  UBU ACADEMY · EXECUTIVE DASHBOARD
+                <span className="text-[0.68rem] font-bold tracking-[0.14em] text-white/95">
+                  INCAS UBU · EXECUTIVE DASHBOARD
                 </span>
                 {!expanded && !loading && (
-                  <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[0.76rem] font-medium tabular-nums text-white backdrop-blur-xs">
+                  <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-[0.76rem] font-medium tabular-nums text-white backdrop-blur-xs">
                     {totalExperts.toLocaleString('th-TH')} ราย · {totalFaculties} คณะ ·{' '}
                     {totalCategories} หมวด · ตรงเงื่อนไข {filteredCount.toLocaleString('th-TH')} ราย
                   </span>
@@ -118,16 +118,16 @@ export function ExecutiveDashboard({
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
             aria-controls="ubu-executive-dashboard-body"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-4 py-1.5 text-[0.83rem] font-semibold text-[#21409A] shadow-xs transition-all hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-white/80 bg-[#3B5BB8]/80 px-4 py-1.5 text-[0.84rem] font-semibold text-white shadow-xs backdrop-blur-xs transition-all hover:bg-[#21409A]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {expanded ? (
               <>
-                <ChevronUp className="h-4 w-4 text-[#E6007E]" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 text-[#F4D03F]" aria-hidden="true" />
                 <span>พับ Dashboard</span>
               </>
             ) : (
               <>
-                <ChevronDown className="h-4 w-4 text-[#E6007E]" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 text-[#F4D03F]" aria-hidden="true" />
                 <span>ขยาย Dashboard</span>
               </>
             )}

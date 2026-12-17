@@ -116,7 +116,7 @@ export function ExpertDetailModal({
         <div className="ubu-incas-banner flex shrink-0 items-center justify-between gap-3.5 px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/90">
-              UBU ACADEMY · EXPERT PROFILE
+              INCAS UBU · EXPERT PROFILE
             </span>
             <h2
               id="sd-detail-title"

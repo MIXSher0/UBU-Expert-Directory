@@ -8,7 +8,6 @@ import { ExpertDetailModal } from './components/ExpertDetailModal';
 import { ExpertFormModal, ExpertFormValues } from './components/ExpertFormModal';
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
-import { ManagementActionBar } from './components/ManagementActionBar';
 import { NoResultsFuzzyPanel } from './components/NoResultsFuzzyPanel';
 import { Pagination } from './components/Pagination';
 import { SheetSettingsModal } from './components/SheetSettingsModal';
@@ -346,6 +345,15 @@ export default function App() {
     setCurrentPage(1);
   };
 
+  const handleGoHome = () => {
+    handleResetFilters();
+    setSelectedModal(null);
+    setFormModal({ open: false, mode: 'create', expert: null });
+    setDeleteTarget(null);
+    setSettingsOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectFuzzySuggestion = (term: string) => {
     setSearchQuery(term);
     setSelectedCategory('');
@@ -593,8 +601,15 @@ export default function App() {
 
       <Header
         totalCount={experts.length}
+        filteredCount={rankedExperts.length}
+        sheetUrl={sheetConfig.sheetUrl}
+        pendingLocalCount={pendingLocalCount}
         loading={loading}
         onRefresh={() => fetchExperts(sheetConfig.apiUrl, true)}
+        onGoHome={handleGoHome}
+        onOpenAdd={handleOpenAdd}
+        onExportExcel={handleExportExcel}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <main className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col gap-7 px-6 py-8 pb-16 sm:px-10">
@@ -608,18 +623,6 @@ export default function App() {
           selectedCategory={selectedCategory}
           onSelectCategory={handleDashboardCategorySelect}
           loading={loading}
-        />
-
-        {/* 1.5 Management & Export Action Bar */}
-        <ManagementActionBar
-          totalCount={experts.length}
-          filteredCount={rankedExperts.length}
-          sheetUrl={sheetConfig.sheetUrl}
-          pendingLocalCount={pendingLocalCount}
-          loading={loading}
-          onOpenAdd={handleOpenAdd}
-          onExportExcel={handleExportExcel}
-          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         {/* 2. Search & Collapsible Filter Bar */}
@@ -668,16 +671,16 @@ export default function App() {
             </div>
 
             {!loading && !error && rankedExperts.length > 0 && (
-              <label className="inline-flex items-center gap-2 text-[0.84rem] text-slate-600">
+              <label className="inline-flex items-center gap-2.5 text-[0.86rem] font-medium text-slate-700">
                 <span>แสดงต่อหน้า</span>
                 <select
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   aria-label="จำนวนรายการต่อหน้า"
-                  className="min-h-[38px] rounded-full border border-[#D6E2FF] bg-white px-3.5 py-1 text-[0.88rem] font-medium tabular-nums text-[#21409A] outline-none transition-colors focus:border-[#21409A]"
+                  className="min-h-[40px] cursor-pointer rounded-full border-[1.5px] border-[#9BB4F0] bg-[#E8EFFE] px-4 py-1.5 text-[0.88rem] font-semibold tabular-nums text-[#21409A] shadow-xs outline-none transition-colors hover:border-[#21409A] hover:bg-[#DCE7FF] focus:border-[#21409A] focus:ring-3 focus:ring-[#21409A]/15"
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
-                    <option key={size} value={size}>
+                    <option key={size} value={size} className="bg-white text-slate-900">
                       {size} รายการ
                     </option>
                   ))}
@@ -747,7 +750,7 @@ export default function App() {
       <footer className="mt-auto border-t border-[#E5EBF5] bg-white py-5 text-[0.82rem] text-slate-600">
         <div className="mx-auto flex w-full max-w-[1160px] flex-col items-start justify-between gap-2 px-6 sm:flex-row sm:items-center sm:px-10">
           <span className="font-medium text-[#21409A]">
-            ศูนย์นวัตกรรมบริการวิชาการ · มหาวิทยาลัยอุบลราชธานี (UBU Academy)
+            ศูนย์นวัตกรรมบริการวิชาการ · มหาวิทยาลัยอุบลราชธานี (INCAS UBU)
           </span>
           <span>UBU Expert Directory · ฐานข้อมูลวิทยากรและผู้เชี่ยวชาญ</span>
         </div>

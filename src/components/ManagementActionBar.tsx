@@ -1,5 +1,6 @@
 import {
   ChevronDown,
+  Database,
   Download,
   ExternalLink,
   FileSpreadsheet,
@@ -9,7 +10,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { isValidHttpUrl } from '../utils/expertUtils';
 
-interface ManagementActionBarProps {
+export interface ManagementActionBarProps {
   totalCount: number;
   filteredCount: number;
   sheetUrl: string;
@@ -30,21 +31,21 @@ export function ManagementActionBar({
   onExportExcel,
   onOpenSettings,
 }: ManagementActionBarProps) {
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!exportMenuOpen) return;
+    if (!menuOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setExportMenuOpen(false);
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setExportMenuOpen(false);
+        setMenuOpen(false);
       }
     };
 
@@ -54,127 +55,169 @@ export function ManagementActionBar({
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [exportMenuOpen]);
+  }, [menuOpen]);
 
   const validSheetUrl = isValidHttpUrl(sheetUrl) ? sheetUrl.trim() : null;
 
   return (
-    <section
-      aria-label="แถบเครื่องมือจัดการข้อมูลและส่งออก"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5EBF5] bg-white px-4 py-3 shadow-[var(--ubu-shadow-sm)] sm:px-5"
-    >
-      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-        <span className="text-[0.88rem] font-semibold text-[#21409A]">
-          เครื่องมือจัดการฐานข้อมูล
-        </span>
-
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setMenuOpen((prev) => !prev)}
+        aria-expanded={menuOpen}
+        aria-haspopup="menu"
+        aria-controls="ubu-header-management-popover"
+        className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] px-4 py-2 text-[0.86rem] font-semibold shadow-xs transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A] ${
+          menuOpen
+            ? 'border-[#21409A] bg-[#D8E5FF] text-[#1A337D]'
+            : 'border-[#9BB4F0] bg-[#E8EFFE] text-[#21409A] hover:border-[#21409A] hover:bg-[#DCE7FF]'
+        }`}
+      >
+        <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>จัดการข้อมูล</span>
         {pendingLocalCount > 0 && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#F9C2E0] bg-[#FDF0F7] px-2.5 py-0.5 text-[0.75rem] font-medium text-[#E6007E] transition-colors hover:bg-[#E6007E] hover:text-white"
+          <span
+            title={`มีข้อมูลสำรองในเบราว์เซอร์ ${pendingLocalCount} รายการ`}
+            className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E6007E] px-1.5 text-[0.72rem] font-bold tabular-nums text-white"
           >
-            <span>บันทึกสำรองในเครื่อง {pendingLocalCount} รายการ</span>
-          </button>
+            {pendingLocalCount}
+          </span>
         )}
-      </div>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+            menuOpen ? 'rotate-180' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {/* 1. Add Expert */}
-        <button
-          type="button"
-          onClick={onOpenAdd}
-          disabled={loading}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#21409A] px-4 py-2 text-[0.86rem] font-medium text-white shadow-xs transition-colors hover:bg-[#1A337D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A] disabled:cursor-not-allowed disabled:opacity-55"
+      {menuOpen && (
+        <div
+          id="ubu-header-management-popover"
+          role="menu"
+          aria-label="เมนูเครื่องมือจัดการฐานข้อมูล"
+          className="absolute right-0 z-50 mt-2.5 w-[min(300px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#E5EBF5] bg-white p-2 shadow-[var(--ubu-shadow-lg)]"
         >
-          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>เพิ่มวิทยากร</span>
-        </button>
-
-        {/* 2. Export Excel (.xlsx) Dropdown */}
-        <div className="relative" ref={menuRef}>
+          {/* Group 1: Manage Experts */}
+          <div className="px-2.5 pb-1.5 pt-1 text-[0.74rem] font-semibold text-slate-400">
+            จัดการรายชื่อวิทยากร
+          </div>
           <button
             type="button"
-            onClick={() => setExportMenuOpen((prev) => !prev)}
-            disabled={loading || totalCount === 0}
-            aria-expanded={exportMenuOpen}
-            aria-haspopup="menu"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D6E2FF] bg-[#EEF3FF] px-4 py-2 text-[0.86rem] font-medium text-[#21409A] transition-colors hover:border-[#21409A] hover:bg-[#DCE7FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A] disabled:cursor-not-allowed disabled:opacity-50"
+            role="menuitem"
+            disabled={loading}
+            onClick={() => {
+              setMenuOpen(false);
+              onOpenAdd();
+            }}
+            className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl bg-[#EEF3FF] px-3 py-2 text-left text-[0.87rem] font-semibold text-[#21409A] transition-colors hover:bg-[#21409A] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>ส่งออก Excel (.xlsx)</span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
-                exportMenuOpen ? 'rotate-180' : ''
-              }`}
-              aria-hidden="true"
-            />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>เพิ่มวิทยากรใหม่</span>
           </button>
 
-          {exportMenuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-[#E5EBF5] bg-white p-1.5 shadow-[var(--ubu-shadow-lg)]"
+          {/* Group 2: Excel Export */}
+          <div className="my-2 border-t border-[#E5EBF5]" />
+          <div className="px-2.5 pb-1 text-[0.74rem] font-semibold text-slate-400">
+            ส่งออกไฟล์ Excel (.xlsx)
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              disabled={loading || filteredCount === 0}
+              onClick={() => {
+                setMenuOpen(false);
+                onExportExcel('filtered');
+              }}
+              className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[0.85rem] font-medium text-slate-700 transition-colors hover:bg-[#EEF3FF] hover:text-[#21409A] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <button
-                type="button"
-                role="menuitem"
-                disabled={filteredCount === 0}
-                onClick={() => {
-                  setExportMenuOpen(false);
-                  onExportExcel('filtered');
-                }}
-                className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[0.85rem] text-slate-800 transition-colors hover:bg-[#EEF3FF] hover:text-[#21409A] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                <span className="font-medium">เฉพาะผลลัพธ์ที่กรองอยู่</span>
-                <span className="rounded-full bg-[#FDF0F7] px-2 py-0.5 text-[0.73rem] font-semibold tabular-nums text-[#E6007E]">
-                  {filteredCount.toLocaleString('th-TH')}
-                </span>
-              </button>
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <Download className="h-4 w-4 shrink-0 text-[#21409A]" aria-hidden="true" />
+                <span className="truncate">เฉพาะผลลัพธ์ที่กรองอยู่</span>
+              </span>
+              <span className="shrink-0 text-[0.78rem] font-semibold tabular-nums text-[#E6007E]">
+                {filteredCount.toLocaleString('th-TH')} ราย
+              </span>
+            </button>
 
+            <button
+              type="button"
+              role="menuitem"
+              disabled={loading || totalCount === 0}
+              onClick={() => {
+                setMenuOpen(false);
+                onExportExcel('all');
+              }}
+              className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[0.85rem] font-medium text-slate-700 transition-colors hover:bg-[#EEF3FF] hover:text-[#21409A] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <Download className="h-4 w-4 shrink-0 text-[#21409A]" aria-hidden="true" />
+                <span className="truncate">ข้อมูลวิทยากรทั้งหมด</span>
+              </span>
+              <span className="shrink-0 text-[0.78rem] font-semibold tabular-nums text-[#21409A]">
+                {totalCount.toLocaleString('th-TH')} ราย
+              </span>
+            </button>
+          </div>
+
+          {/* Group 3: Google Sheet & Settings */}
+          <div className="my-2 border-t border-[#E5EBF5]" />
+          <div className="px-2.5 pb-1 text-[0.74rem] font-semibold text-slate-400">
+            การเชื่อมต่อ Google Sheet
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {validSheetUrl && (
+              <a
+                role="menuitem"
+                href={validSheetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[0.85rem] font-medium text-slate-700 transition-colors hover:bg-[#EEF3FF] hover:text-[#21409A]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <span className="truncate">เปิด Google Sheet</span>
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              </a>
+            )}
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenSettings();
+              }}
+              className="flex min-h-[40px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[0.85rem] font-medium text-slate-700 transition-colors hover:bg-[#FDF0F7] hover:text-[#E6007E]"
+            >
+              <Settings2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>ตั้งค่าลิงก์ชีตและ API</span>
+            </button>
+          </div>
+
+          {/* Optional Local Backup Notice */}
+          {pendingLocalCount > 0 && (
+            <>
+              <div className="my-2 border-t border-[#E5EBF5]" />
               <button
                 type="button"
                 role="menuitem"
-                disabled={totalCount === 0}
                 onClick={() => {
-                  setExportMenuOpen(false);
-                  onExportExcel('all');
+                  setMenuOpen(false);
+                  onOpenSettings();
                 }}
-                className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[0.85rem] text-slate-800 transition-colors hover:bg-[#EEF3FF] hover:text-[#21409A] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex w-full items-center justify-between gap-2 rounded-xl bg-[#FDF0F7] px-3 py-2 text-left text-[0.78rem] font-medium text-[#E6007E] transition-colors hover:bg-[#FCE2F0]"
               >
-                <span className="font-medium">ข้อมูลวิทยากรทั้งหมด</span>
-                <span className="rounded-full bg-[#EEF3FF] px-2 py-0.5 text-[0.73rem] font-semibold tabular-nums text-[#21409A]">
-                  {totalCount.toLocaleString('th-TH')}
-                </span>
+                <span>บันทึกสำรองในเครื่อง {pendingLocalCount} รายการ</span>
+                <span className="shrink-0 underline">จัดการ</span>
               </button>
-            </div>
+            </>
           )}
         </div>
-
-        {/* 3. Open Google Sheet Direct Link */}
-        {validSheetUrl && (
-          <a
-            href={validSheetUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5EBF5] bg-white px-4 py-2 text-[0.86rem] font-medium text-slate-700 transition-colors hover:border-[#21409A] hover:bg-[#F8FAFC] hover:text-[#21409A]"
-          >
-            <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>เปิด Google Sheet</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          </a>
-        )}
-
-        {/* 4. Configure Google Sheet & Apps Script API URLs */}
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5EBF5] bg-white px-4 py-2 text-[0.86rem] font-medium text-slate-700 transition-colors hover:border-[#E6007E] hover:bg-[#FDF0F7] hover:text-[#E6007E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A]"
-        >
-          <Settings2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>ตั้งค่าลิงก์ชีต</span>
-        </button>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }
