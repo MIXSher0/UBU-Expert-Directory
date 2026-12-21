@@ -38,23 +38,22 @@ export function DeleteConfirmModal({
     >
       <section
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-[440px] flex-col items-center gap-3 rounded-[22px] border border-[#E5EBF5] bg-white px-6 py-7 text-center shadow-[var(--ubu-shadow-lg)]"
+        className="sk-paper-panel flex w-full max-w-[440px] flex-col items-center gap-3 rounded-[22px] px-6 py-7 text-center shadow-[var(--ubu-shadow-lg)]"
       >
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-600">
+        <div className="sk-medallion-pink inline-flex h-14 w-14 items-center justify-center rounded-full text-rose-600">
           <Trash2 className="h-6 w-6" aria-hidden="true" />
         </div>
 
         <h2
           id="ubu-delete-confirm-title"
-          className="text-[1.16rem] font-semibold text-[#21409A]"
+          className="text-[1.16rem] font-semibold text-[#1E3B91]"
         >
           ยืนยันการลบข้อมูลวิทยากร
         </h2>
 
-        <p className="text-[0.9rem] leading-relaxed text-slate-600">
+        <p className="text-[0.9rem] leading-relaxed text-[#5D6470]">
           ต้องการลบรายชื่อ{' '}
-          <strong className="font-semibold text-slate-900">{expert.fullName}</strong>{' '}
-          <span className="font-mono text-[0.82rem] text-slate-500">({expert.id})</span>{' '}
+          <strong className="font-semibold text-[#1F2633]">{expert.fullName}</strong>{' '}
           ออกจากฐานข้อมูลใช่หรือไม่?
         </p>
 
@@ -63,7 +62,7 @@ export function DeleteConfirmModal({
             type="button"
             disabled={deleting}
             onClick={onCancel}
-            className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full border border-[#E5EBF5] bg-white px-4 py-2 text-[0.9rem] font-medium text-slate-700 transition-colors hover:border-[#21409A] hover:text-[#21409A] disabled:opacity-50"
+            className="sk-btn-ivory inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full px-4 py-2 text-[0.9rem] font-semibold disabled:opacity-50"
           >
             ยกเลิก
           </button>
@@ -72,7 +71,7 @@ export function DeleteConfirmModal({
             type="button"
             disabled={deleting}
             onClick={onConfirm}
-            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-[0.9rem] font-medium text-white shadow-xs transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="sk-btn-danger inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[0.9rem] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
             {deleting ? (
               <>

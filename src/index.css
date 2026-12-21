@@ -7,30 +7,45 @@
 }
 
 :root {
-  /* Official UBU Academy & INCAS Palette */
-  --ubu-canvas: #f7f9fc;
-  --ubu-surface: #ffffff;
+  /* INCAS UBU Skeuomorphism — Warm Ivory Paper, Light Linen & Glossy Brand Palette */
+  --ubu-canvas: #ebe5d8;
+  --ubu-paper-top: #fffdf8;
+  --ubu-paper-mid: #fcf8ee;
+  --ubu-paper-bot: #f5efe0;
+  --ubu-paper-border: #dad1be;
+  --ubu-paper-border-strong: #c8bda6;
+
   --ubu-blue: #21409a;
   --ubu-blue-hover: #1a337d;
   --ubu-blue-soft: #eef3ff;
-  --ubu-blue-border: #d6e2ff;
+  --ubu-blue-border: #b8ccf6;
 
   --ubu-pink: #e6007e;
-  --ubu-pink-deep: #c4006b;
+  --ubu-pink-deep: #b80063;
   --ubu-pink-soft: #fdf0f7;
-  --ubu-pink-border: #f9c2e0;
+  --ubu-pink-border: #f3b5d7;
 
   --ubu-yellow: #f4d03f;
   --ubu-yellow-soft: #fef9db;
-  --ubu-yellow-border: #f7e48b;
+  --ubu-yellow-border: #e0c76b;
 
-  --ubu-border: #e5ebf5;
-  --ubu-ink: #0f172a;
-  --ubu-muted: #64748b;
+  --ubu-border: #dad1be;
+  --ubu-ink: #1f2633;
+  --ubu-muted: #5d6470;
 
-  --ubu-shadow-sm: 0 1px 3px rgba(33, 64, 154, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --ubu-shadow-md: 0 10px 26px -8px rgba(33, 64, 154, 0.11), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
-  --ubu-shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+  --ubu-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 2px rgba(64, 52, 34, 0.1),
+    0 3px 8px -2px rgba(64, 52, 34, 0.1);
+  --ubu-shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(64, 52, 34, 0.08),
+    0 12px 26px -8px rgba(58, 46, 28, 0.16),
+    0 4px 10px -4px rgba(33, 64, 154, 0.08);
+  --ubu-shadow-lg:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 20px -4px rgba(38, 30, 18, 0.18),
+    0 24px 48px -12px rgba(24, 20, 14, 0.28);
 }
 
 @layer base {
@@ -49,29 +64,502 @@
   }
 }
 
-/* Crisp UBU Academy clean light canvas with subtle brand aura */
+/* =========================================================
+   LAYER 0: Soft Woven Light Linen Canvas
+   ========================================================= */
 .ubu-academy-canvas {
   background-color: var(--ubu-canvas);
   background-image:
-    radial-gradient(ellipse at 95% 0%, rgba(244, 208, 63, 0.14) 0%, transparent 38%),
-    radial-gradient(ellipse at 4% 12%, rgba(33, 64, 154, 0.06) 0%, transparent 40%),
-    linear-gradient(180deg, #ffffff 0%, #f7f9fc 220px, #f7f9fc 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 242, 0.72) 0%, transparent 56%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(122, 108, 84, 0.045) 0px,
+      rgba(122, 108, 84, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(116, 102, 78, 0.032) 2px,
+      rgba(116, 102, 78, 0.032) 3px,
+      transparent 3px,
+      transparent 6px
+    );
 }
 
-/* Official UBU INCAS Magenta-to-Warm-Gold gradient with subtle dot texture */
+/* =========================================================
+   LAYER 1: Glossy Institutional Header & INCAS Silk Banner
+   ========================================================= */
+.sk-top-strip {
+  background: linear-gradient(180deg, #2d51b8 0%, #21409a 52%, #18307a 100%);
+  border-bottom: 1px solid #12245c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.sk-header-bar {
+  background: linear-gradient(180deg, #fffdf9 0%, #faf5e9 72%, #f2ead8 100%);
+  border-bottom: 1px solid #cfc4ad;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 4px 14px -4px rgba(58, 46, 28, 0.16),
+    0 1px 2px rgba(58, 46, 28, 0.09);
+}
+
+.sk-logo-plaque {
+  background: linear-gradient(180deg, #ffffff 0%, #faf6ec 65%, #efe7d5 100%);
+  border: 1px solid #d1c6b0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(92, 78, 52, 0.09),
+    0 2px 5px rgba(56, 46, 28, 0.14),
+    0 1px 1px rgba(56, 46, 28, 0.08);
+}
+
+/* Official UBU INCAS Magenta-to-Warm-Gold Banner with Glossy Glass Sheen */
 .ubu-incas-banner {
+  position: relative;
   background-color: #c82279;
   background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.07) 48%,
+      rgba(0, 0, 0, 0.05) 50%,
+      rgba(0, 0, 0, 0.11) 100%
+    ),
     radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px),
-    linear-gradient(112deg, #98247b 0%, #d91c7a 34%, #efb43d 72%, #f8df58 100%);
-  background-size: 26px 26px, 100% 100%;
-  background-position: 0 0, center;
+    linear-gradient(112deg, #912075 0%, #d41b77 35%, #e8ab36 74%, #f4d652 100%);
+  background-size: 100% 100%, 26px 26px, 100% 100%;
+  background-position: center, 0 0, center;
+  border-bottom: 1px solid rgba(118, 28, 72, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(88, 20, 56, 0.22);
 }
 
+/* =========================================================
+   LAYER 2: Refined Warm Ivory Paper Cards & Panels
+   ========================================================= */
+.sk-paper-panel {
+  background-color: var(--ubu-paper-mid);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(155, 138, 108, 0.022) 0px,
+      rgba(155, 138, 108, 0.022) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(180deg, var(--ubu-paper-top) 0%, var(--ubu-paper-mid) 58%, var(--ubu-paper-bot) 100%);
+  border: 1px solid var(--ubu-paper-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(196, 183, 156, 0.35),
+    0 2px 4px rgba(64, 52, 34, 0.08),
+    0 12px 26px -10px rgba(56, 44, 26, 0.18);
+}
+
+.sk-paper-card {
+  background-color: var(--ubu-paper-mid);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(152, 136, 108, 0.018) 0px,
+      rgba(152, 136, 108, 0.018) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(180deg, #fffefb 0%, #fcf8ee 62%, #f5efe0 100%);
+  border: 1px solid #d9cfbb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 0 rgba(212, 201, 178, 0.45),
+    0 1px 2px rgba(62, 50, 32, 0.1),
+    0 6px 14px -4px rgba(62, 50, 32, 0.13);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.sk-paper-card:hover {
+  transform: translateY(-3px);
+  border-color: #7c97d8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -2px 0 rgba(162, 185, 236, 0.45),
+    0 3px 6px rgba(33, 64, 154, 0.12),
+    0 14px 26px -8px rgba(48, 40, 26, 0.2);
+}
+
+.sk-paper-inset {
+  background: linear-gradient(180deg, #f3ede0 0%, #f8f4e9 30%, #fcf9f2 100%);
+  border: 1px solid #d6ccb8;
+  box-shadow:
+    inset 0 2px 4px rgba(66, 54, 34, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* =========================================================
+   LAYER 3: Debossed / Recessed Wells (Search & Form Inputs)
+   ========================================================= */
+.sk-well-search {
+  background: linear-gradient(180deg, #efe9da 0%, #f9f6ed 24%, #fffef9 100%);
+  border: 1.5px solid #bfb39a;
+  box-shadow:
+    inset 0 3px 6px rgba(58, 46, 26, 0.16),
+    inset 0 1px 2px rgba(58, 46, 26, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.sk-well-search:focus-within {
+  background: linear-gradient(180deg, #eef3ff 0%, #fdf8fb 42%, #fffef8 100%);
+  border-color: #21409a;
+  box-shadow:
+    inset 0 2px 5px rgba(33, 64, 154, 0.16),
+    0 0 0 4px rgba(33, 64, 154, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.sk-well-input {
+  background: linear-gradient(180deg, #f0eadc 0%, #faf7ef 26%, #fffef9 100%);
+  border: 1px solid #c7bba3;
+  box-shadow:
+    inset 0 2px 4px rgba(58, 46, 26, 0.14),
+    inset 0 1px 1px rgba(58, 46, 26, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.92);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.sk-well-input:focus {
+  background: #fffefb;
+  border-color: #21409a;
+  box-shadow:
+    inset 0 2px 4px rgba(33, 64, 154, 0.12),
+    0 0 0 3px rgba(33, 64, 154, 0.14);
+}
+
+/* =========================================================
+   LAYER 4: Glossy 3D Glass Tactile Buttons (Press-Depress)
+   ========================================================= */
+.sk-btn-blue,
+.sk-btn-pearl,
+.sk-btn-pink,
+.sk-btn-danger,
+.sk-btn-banner,
+.sk-btn-ivory {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 140ms ease,
+    filter 140ms ease,
+    border-color 140ms ease;
+}
+
+.sk-btn-blue::before,
+.sk-btn-pearl::before,
+.sk-btn-pink::before,
+.sk-btn-danger::before,
+.sk-btn-banner::before,
+.sk-btn-ivory::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px auto 2px;
+  height: 48%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sk-btn-blue > *,
+.sk-btn-pearl > *,
+.sk-btn-pink > *,
+.sk-btn-danger > *,
+.sk-btn-banner > *,
+.sk-btn-ivory > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Primary Royal Blue Glass Button */
+.sk-btn-blue {
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(12, 24, 64, 0.45);
+  background: linear-gradient(180deg, #3e66d6 0%, #2648ad 49%, #1c388c 51%, #2345a8 100%);
+  border: 1px solid #152b6e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(10, 20, 58, 0.38),
+    0 2px 5px rgba(21, 43, 110, 0.34),
+    0 1px 1px rgba(15, 23, 42, 0.2);
+}
+
+.sk-btn-blue::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+.sk-btn-blue:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(10, 20, 58, 0.35),
+    0 4px 9px rgba(21, 43, 110, 0.36),
+    0 1px 2px rgba(15, 23, 42, 0.18);
+}
+
+.sk-btn-blue:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #1b3687 0%, #2445a6 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(10, 20, 58, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Glossy Soft Blue / Pearl Glass Button */
+.sk-btn-pearl {
+  color: #1c388c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, #ffffff 0%, #edf3ff 49%, #d8e5ff 51%, #e8f0ff 100%);
+  border: 1px solid #96b0e8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(33, 64, 154, 0.14),
+    0 2px 4px rgba(56, 48, 34, 0.14),
+    0 1px 1px rgba(33, 64, 154, 0.12);
+}
+
+.sk-btn-pearl::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.16) 100%);
+}
+
+.sk-btn-pearl:hover:not(:disabled) {
+  border-color: #21409a;
+  background: linear-gradient(180deg, #ffffff 0%, #e4edff 49%, #ccddff 51%, #e0ebff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(33, 64, 154, 0.16),
+    0 3px 7px rgba(33, 64, 154, 0.2);
+}
+
+.sk-btn-pearl:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #d2e0fc 0%, #e5eeff 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(33, 64, 154, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Glossy Warm Ivory Button (for neutral/secondary actions & pills) */
+.sk-btn-ivory {
+  color: #2c3442;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #fcf8ee 50%, #efe7d5 52%, #f8f3e6 100%);
+  border: 1px solid #cabfa8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(84, 70, 44, 0.12),
+    0 2px 4px rgba(62, 50, 32, 0.12),
+    0 1px 1px rgba(62, 50, 32, 0.08);
+}
+
+.sk-btn-ivory::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.12) 100%);
+}
+
+.sk-btn-ivory:hover:not(:disabled) {
+  border-color: #21409a;
+  color: #21409a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 7px rgba(62, 50, 32, 0.16);
+}
+
+.sk-btn-ivory:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #eae1ce 0%, #f5efe2 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(62, 50, 32, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Glossy UBU Magenta Glass Button */
+.sk-btn-pink {
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(122, 0, 64, 0.45);
+  background: linear-gradient(180deg, #f84aa6 0%, #e6007e 49%, #c20069 51%, #dc1481 100%);
+  border: 1px solid #990053;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 2px rgba(102, 0, 54, 0.35),
+    0 2px 6px rgba(184, 0, 99, 0.32),
+    0 1px 1px rgba(0, 0, 0, 0.16);
+}
+
+.sk-btn-pink::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+.sk-btn-pink:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 4px 10px rgba(184, 0, 99, 0.36);
+}
+
+.sk-btn-pink:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #b80063 0%, #d80076 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(96, 0, 50, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Glossy Rose Danger Button */
+.sk-btn-danger {
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(120, 14, 34, 0.45);
+  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 49%, #be123c 51%, #d61b46 100%);
+  border: 1px solid #9f1239;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 2px rgba(108, 10, 30, 0.36),
+    0 2px 5px rgba(159, 18, 57, 0.32);
+}
+
+.sk-btn-danger::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.06) 100%);
+}
+
+.sk-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.sk-btn-danger:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(108, 10, 30, 0.48);
+}
+
+/* Glossy Translucent Royal Blue Button on INCAS Banner */
+.sk-btn-banner {
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(15, 28, 72, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(66, 102, 204, 0.9) 0%,
+    rgba(39, 72, 168, 0.88) 49%,
+    rgba(28, 54, 134, 0.9) 51%,
+    rgba(38, 70, 164, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 2px rgba(12, 24, 68, 0.35),
+    0 2px 6px rgba(42, 16, 36, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+.sk-btn-banner::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.sk-btn-banner:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.sk-btn-banner:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(12, 24, 68, 0.5);
+}
+
+/* Glossy Native Select Pill (16 รายการ) */
+.sk-select-pearl {
+  color: #1c388c;
+  background-color: #e6efff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #edf3ff 48%, #d7e4ff 52%, #e6efff 100%);
+  border: 1px solid #96b0e8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(33, 64, 154, 0.14),
+    0 2px 4px rgba(56, 48, 34, 0.14);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.sk-select-pearl:hover {
+  border-color: #21409a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 7px rgba(33, 64, 154, 0.2);
+}
+
+/* Raised Glossy Medallions (KPI Icons & Badges) */
+.sk-medallion-blue {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf1ff 50%, #d5e3ff 100%);
+  border: 1px solid #a9c0f2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2px 5px rgba(33, 64, 154, 0.16);
+}
+
+.sk-medallion-pink {
+  background: linear-gradient(180deg, #ffffff 0%, #fdeaf5 50%, #fad3e9 100%);
+  border: 1px solid #eba5cc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2px 5px rgba(230, 0, 126, 0.16);
+}
+
+/* Raised Warm Gold Paper Category Tag */
+.sk-tag-gold {
+  background: linear-gradient(180deg, #fffbe2 0%, #fef3b8 55%, #f7e48b 100%);
+  border: 1px solid #d8be5d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(82, 68, 22, 0.14);
+}
+
+/* Glossy Recessed Groove Track (Category Distribution Bar) */
+.sk-groove-track {
+  background: linear-gradient(180deg, #d9d0bd 0%, #e9e2d2 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(56, 44, 24, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Raised Beveled Avatar Ring */
+.sk-avatar-ring {
+  box-shadow:
+    inset 0 2px 4px rgba(45, 36, 22, 0.16),
+    0 0 0 2px #fffdf8,
+    0 2px 6px rgba(58, 46, 28, 0.22);
+}
+
+/* Warm Paper Skeleton Shimmer */
 .ubu-skeleton-shimmer {
-  background: linear-gradient(90deg, #ffffff 25%, #eef3ff 50%, #ffffff 75%);
+  background: linear-gradient(90deg, #f8f3e6 25%, #fffdf8 50%, #f1ead8 75%);
   background-size: 200% 100%;
   animation: ubuShimmer 1.35s infinite linear;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 12px -4px rgba(58, 46, 28, 0.12);
 }
 
 @keyframes ubuShimmer {
@@ -87,9 +575,11 @@
 .sd-hl {
   padding: 0 4px;
   border-radius: 5px;
-  background-color: #fdf0f7;
-  color: #e6007e;
-  box-shadow: inset 0 0 0 1px #f9c2e0;
+  background: linear-gradient(180deg, #ffeef8 0%, #fbdaf0 100%);
+  color: #c8006e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px #efb2d5;
   font-weight: 500;
 }
 

@@ -58,27 +58,27 @@ export function ExpertCard({
       onClick={() => onSelect(expert, matchPercent)}
       onKeyDown={handleKeyDown}
       aria-label={`ดูข้อมูลวิทยากร ${expert.fullName}`}
-      className="group relative flex min-w-0 cursor-pointer flex-col gap-3 rounded-2xl border border-[#E5EBF5] bg-white p-4 shadow-[var(--ubu-shadow-sm)] transition-all duration-200 hover:-translate-y-1 hover:border-[#21409A] hover:shadow-[var(--ubu-shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A]"
+      className="sk-paper-card group relative flex min-w-0 cursor-pointer flex-col gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21409A]"
     >
-      {/* Top Row: Avatar + Top-Right UBU Magenta Match Score & Speaker Badge */}
+      {/* Top Row: Beveled Avatar + Glossy Match Score & Speaker Badge */}
       <div className="flex items-start justify-between gap-2">
         <ExpertAvatar fullName={expert.fullName} photoUrl={expert.photoUrl} size="sm" />
 
         <div className="flex flex-col items-end gap-1">
           {showMatchScore && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#F9C2E0] bg-[#FDF0F7] px-2.5 py-0.5 text-[0.72rem] font-semibold tabular-nums leading-snug text-[#E6007E] shadow-xs">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#EEB0D2] bg-gradient-to-b from-[#FFF3FA] to-[#FCE2F0] px-2.5 py-0.5 text-[0.72rem] font-semibold tabular-nums leading-snug text-[#D20073] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(184,0,99,0.14)]">
               <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{matchPercent}% Match</span>
             </span>
           )}
 
           {tier === 2 ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#F9C2E0] bg-[#FDF0F7] px-2 py-0.5 text-[0.67rem] font-semibold leading-snug text-[#E6007E]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#EEB0D2] bg-gradient-to-b from-[#FFF4FA] to-[#FCE5F2] px-2 py-0.5 text-[0.67rem] font-semibold leading-snug text-[#C8006E] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(184,0,99,0.1)]">
               <Mic className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>มีประวัติวิทยากร</span>
             </span>
           ) : tier === 1 ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#D6E2FF] bg-[#EEF3FF] px-2 py-0.5 text-[0.67rem] font-medium leading-snug text-[#21409A]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#BACDF5] bg-gradient-to-b from-[#F7FAFF] to-[#E2EBFF] px-2 py-0.5 text-[0.67rem] font-medium leading-snug text-[#1E3B91] shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_1px_2px_rgba(33,64,154,0.1)]">
               <BookOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>มีผลงานวิชาการ</span>
             </span>
@@ -89,17 +89,17 @@ export function ExpertCard({
       {/* Academic Rank + Full Name */}
       <div className="min-w-0">
         {hasRank && (
-          <p className="line-clamp-1 text-[0.78rem] font-normal leading-snug text-slate-500">
+          <p className="line-clamp-1 text-[0.78rem] font-normal leading-snug text-[#6E675A]">
             <HighlightText text={expert.academicRank} tokens={searchTokens} />
           </p>
         )}
-        <h3 className="mt-0.5 break-words text-[0.98rem] font-semibold leading-snug text-[#21409A] transition-colors group-hover:text-[#E6007E]">
+        <h3 className="mt-0.5 break-words text-[0.98rem] font-semibold leading-snug text-[#1B347D] transition-colors group-hover:text-[#D80075]">
           <HighlightText text={expert.fullName} tokens={searchTokens} />
         </h3>
       </div>
 
       {/* Faculty */}
-      <div className="flex items-start gap-1.5 text-[0.82rem] font-medium leading-snug text-slate-700">
+      <div className="flex items-start gap-1.5 text-[0.82rem] font-medium leading-snug text-[#3A414E]">
         <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#21409A]" aria-hidden="true" />
         <span className="line-clamp-2 min-w-0 break-words">
           <HighlightText
@@ -109,10 +109,10 @@ export function ExpertCard({
         </span>
       </div>
 
-      {/* Main Category Badge (Soft Sunshine Yellow + Royal Blue) */}
+      {/* Main Category Badge (Warm Pressed Gold Paper Tag) */}
       {hasCategory && (
         <div className="flex flex-wrap gap-1">
-          <span className="inline-flex max-w-full items-center truncate rounded-full border border-[#F7E48B] bg-[#FEF9DB] px-2.5 py-0.5 text-[0.72rem] font-semibold leading-snug text-[#21409A]">
+          <span className="sk-tag-gold inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold leading-snug text-[#1E3B91]">
             <HighlightText text={expert.category} tokens={searchTokens} />
           </span>
         </div>
@@ -120,18 +120,18 @@ export function ExpertCard({
 
       {/* Expertise 2-line Summary */}
       {hasExpertise ? (
-        <p className="line-clamp-2 text-[0.83rem] leading-relaxed text-slate-600">
+        <p className="line-clamp-2 text-[0.83rem] leading-relaxed text-[#4F5663]">
           <HighlightText text={expert.expertise} tokens={searchTokens} />
         </p>
       ) : (
-        <p className="line-clamp-2 text-[0.8rem] italic text-slate-400">
+        <p className="line-clamp-2 text-[0.8rem] italic text-[#8A8273]">
           คลิกเพื่อดูข้อมูลเพิ่มเติม
         </p>
       )}
 
-      {/* Compact Footer */}
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E5EBF5] pt-2.5">
-        <div className="flex min-w-0 items-center gap-2 text-[0.75rem] text-slate-400">
+      {/* Compact Paper Footer */}
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E3DAC8] pt-2.5">
+        <div className="flex min-w-0 items-center gap-2 text-[0.75rem] text-[#8A8273]">
           {hasEmail && (
             <span title="มีอีเมลติดต่อ" className="inline-flex items-center text-[#21409A]">
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -147,9 +147,6 @@ export function ExpertCard({
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           )}
-          {!hasEmail && !hasPhone && !hasProfile && (
-            <span className="truncate font-mono text-[0.7rem] text-slate-400">{expert.id}</span>
-          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -162,12 +159,12 @@ export function ExpertCard({
                 e.stopPropagation();
                 onEdit(expert);
               }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-transparent text-slate-400 transition-colors hover:border-[#D6E2FF] hover:bg-[#EEF3FF] hover:text-[#21409A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#21409A]"
+              className="sk-btn-ivory inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5B6374] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#21409A]"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-[0.8rem] font-medium text-[#21409A] transition-colors group-hover:text-[#E6007E]">
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-[0.8rem] font-semibold text-[#1E3B91] transition-colors group-hover:text-[#D80075]">
             <span>ดูโปรไฟล์</span>
             <ChevronRight
               className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"

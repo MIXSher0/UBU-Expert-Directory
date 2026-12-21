@@ -23,6 +23,7 @@ export interface LocalExpertOverrides {
 export interface MutationSyncResult {
   synced: boolean;
   expert?: Expert;
+  rowNumber?: number;
   errorMessage?: string;
 }
 
@@ -173,6 +174,140 @@ export async function testAppsScriptApiUrl(
 }
 
 /**
+ * Builds a direct Google Sheet URL, optionally deep-linking to the exact row & tab gid
+ * when rowNumber metadata is returned by Apps Script.
+ */
+export function buildGoogleSheetRowUrl(
+  sheetUrl: string,
+  expert?: Pick<Expert, 'rowNumber' | 'sheetGid'> | null,
+  fallbackSheetGid?: string | number | null,
+): string {
+  const cleanUrl = isValidHttpUrl(sheetUrl) ? sheetUrl.trim() : DEFAULT_SHEET_URL;
+  const rowNumber =
+    typeof expert?.rowNumber === 'number' && Number.isFinite(expert.rowNumber) && expert.rowNumber >= 2
+      ? Math.floor(expert.rowNumber)
+      : null;
+
+  if (!rowNumber) {
+    return cleanUrl;
+  }
+
+  const [basePart, hashPart = ''] = cleanUrl.split('#');
+  const existingGidMatch = /gid=(\d+)/i.exec(hashPart);
+  const rawGid = expert?.sheetGid ?? fallbackSheetGid ?? (existingGidMatch ? existingGidMatch[1] : null);
+  const cleanGid =
+    rawGid !== null && rawGid !== undefined && String(rawGid).trim() !== ''
+      ? String(rawGid).trim()
+      : null;
+
+  if (cleanGid) {
+    return `${basePart}#gid=${encodeURIComponent(cleanGid)}&range=A${rowNumber}`;
+  }
+  return `${basePart}#range=A${rowNumber}`;
+}
+
+export interface ExpertPromptPayload {
+  id?: string;
+  rowNumber?: number;
+  fullName: string;
+  academicRank: string;
+  faculty: string;
+  department: string;
+  category: string;
+  expertise: string;
+  works: string;
+  education: string;
+  email: string;
+  officePhone: string;
+  profileUrl: string;
+  photoUrl: string;
+}
+
+/**
+ * Generates a ready-to-paste Thai prompt for Antigravity to edit or add an expert row
+ * directly in the connected Google Sheet.
+ */
+export function buildAntigravityExpertPrompt(
+  mode: 'create' | 'edit',
+  sheetUrl: string,
+  payload: ExpertPromptPayload,
+): string {
+  const safeSheetUrl = isValidHttpUrl(sheetUrl) ? sheetUrl.trim() : DEFAULT_SHEET_URL;
+  const val = (v?: string) => (v && v.trim() ? v.trim() : '-');
+  const rowHint = payload.rowNumber ? ` (แถวที่ ${payload.rowNumber})` : '';
+
+  if (mode === 'create') {
+    return `ช่วยเพิ่มข้อมูลวิทยากรใหม่ 1 แถว ลงใน Google Sheet นี้ให้หน่อยครับ:
+ลิงก์ Google Sheet: ${safeSheetUrl}
+
+ข้อมูลวิทยากรที่ต้องการเพิ่ม:
+- รหัส (id): ${val(payload.id) === '-' ? '(สร้างรหัสถัดไปต่อจากลำดับล่าสุด เช่น UBU-EXP-XXXX)' : val(payload.id)}
+- ชื่อ-นามสกุล (fullName): ${val(payload.fullName)}
+- ตำแหน่ง (academicRank): ${val(payload.academicRank)}
+- คณะ/หน่วยงาน (faculty): ${val(payload.faculty)}
+- ภาควิชา/สาขา (department): ${val(payload.department)}
+- หมวดวิทยากรหลัก (category): ${val(payload.category)}
+- ความเชี่ยวชาญ (expertise): ${val(payload.expertise)}
+- ผลงาน/ประวัติการเป็นวิทยากร (works): ${val(payload.works)}
+- วุฒิการศึกษา (education): ${val(payload.education)}
+- อีเมล (email): ${val(payload.email)}
+- เบอร์สำนักงาน (officePhone): ${val(payload.officePhone)}
+- ลิงก์โปรไฟล์ (profileUrl): ${val(payload.profileUrl)}
+- ลิงก์รูปโปรไฟล์ (photoUrl): ${val(payload.photoUrl)}
+
+โปรดตรวจสอบชื่อหัวคอลัมน์จริงในชีตก่อนเขียน และอัปเดตคอลัมน์วันที่แก้ไขล่าสุด (updatedAt) เป็นเวลาปัจจุบันด้วยครับ`;
+  }
+
+  return `ช่วยตรวจสอบและแก้ไขข้อมูลวิทยากรใน Google Sheet นี้ให้ตรงกับข้อมูลด้านล่างหน่อยครับ:
+ลิงก์ Google Sheet: ${safeSheetUrl}
+รหัสวิทยากร (id): ${val(payload.id)}${rowHint}
+
+ข้อมูลที่ต้องการอัปเดต:
+- ชื่อ-นามสกุล (fullName): ${val(payload.fullName)}
+- ตำแหน่ง (academicRank): ${val(payload.academicRank)}
+- คณะ/หน่วยงาน (faculty): ${val(payload.faculty)}
+- ภาควิชา/สาขา (department): ${val(payload.department)}
+- หมวดวิทยากรหลัก (category): ${val(payload.category)}
+- ความเชี่ยวชาญ (expertise): ${val(payload.expertise)}
+- ผลงาน/ประวัติการเป็นวิทยากร (works): ${val(payload.works)}
+- วุฒิการศึกษา (education): ${val(payload.education)}
+- อีเมล (email): ${val(payload.email)}
+- เบอร์สำนักงาน (officePhone): ${val(payload.officePhone)}
+- ลิงก์โปรไฟล์ (profileUrl): ${val(payload.profileUrl)}
+- ลิงก์รูปโปรไฟล์ (photoUrl): ${val(payload.photoUrl)}
+
+ให้ค้นหาแถวที่มีรหัส "${val(payload.id)}" (หรือชื่อ "${val(payload.fullName)}") แล้วอัปเดตเฉพาะคอลัมน์ที่มีการเปลี่ยนแปลง พร้อมอัปเดตวันที่แก้ไขล่าสุด (updatedAt) เป็นเวลาปัจจุบัน และสรุปรายการที่แก้ให้ดูด้วยครับ`;
+}
+
+/**
+ * Generates a ready-to-paste Thai prompt for Antigravity to upgrade the Google Apps Script
+ * so the web app can sync edits (create/update/delete) directly to Google Sheet and deep-link to exact rows.
+ */
+export function buildAntigravitySetupPrompt(sheetUrl: string, apiUrl: string): string {
+  const safeSheetUrl = isValidHttpUrl(sheetUrl) ? sheetUrl.trim() : DEFAULT_SHEET_URL;
+  const safeApiUrl = isValidHttpUrl(apiUrl) ? apiUrl.trim() : DEFAULT_API_URL;
+
+  return `ช่วยตรวจสอบและอัปเดต Google Apps Script ที่ผูกกับ Google Sheet ฐานข้อมูลวิทยากร INCAS UBU ให้รองรับการแก้ไขข้อมูลจากหน้าเว็บลง Google Sheet โดยตรง และการลิงก์ตรงไปยังแถวของวิทยากรครับ
+
+ข้อมูลอ้างอิง:
+- Google Sheet URL: ${safeSheetUrl}
+- Apps Script Web App URL ปัจจุบัน: ${safeApiUrl}
+
+สิ่งที่ต้องทำให้ครบ 3 ข้อ:
+1) อ่านโครงสร้างหัวคอลัมน์จริงใน Google Sheet และโค้ด doGet(e) เดิมก่อนแก้ไข เพื่อไม่ให้ลำดับคอลัมน์หรือรูปแบบ JSON เดิมเสียหาย
+2) ปรับ doGet(e) ให้ยังคงส่ง { status: "success", total, sheetGid, data: [...] } โดยเพิ่มฟิลด์:
+   - sheetGid: เลข sheet.getSheetId() ของแท็บข้อมูลหลัก
+   - rowNumber: เลขแถวจริงใน Google Sheet ของวิทยากรแต่ละราย (เริ่มจาก 2) เพื่อใช้เปิดลิงก์ตรงไปที่แถวนั้น (#gid=...&range=A{rowNumber})
+3) เพิ่มฟังก์ชัน doPost(e) รองรับ HTTP POST (Content-Type: text/plain;charset=utf-8 ที่ body เป็น JSON) โดยมีโครงสร้างคำสั่งดังนี้:
+   - { "action": "create", "id": "UBU-EXP-XXXX", "data": { id, fullName, academicRank, faculty, department, category, expertise, works, education, email, officePhone, profileUrl, photoUrl, updatedAt } } -> เพิ่มแถวใหม่ลงชีตตามลำดับคอลัมน์จริง
+   - { "action": "update", "id": "UBU-EXP-XXXX", "data": { ... } } -> ค้นหาแถวจาก id แล้วอัปเดตข้อมูลและ updatedAt ในแถวนั้น
+   - { "action": "delete", "id": "UBU-EXP-XXXX" } -> ค้นหาแถวจาก id แล้วลบแถวนั้นออก
+   - ให้ใช้ LockService.getScriptLock() ป้องกันการเขียนชนกัน และตอบกลับเป็น JSON:
+     { "status": "success", "data": { ...ข้อมูลล่าสุดพร้อม rowNumber และ sheetGid... }, "rowNumber": เลขแถว }
+4) หลังจากแก้ไขโค้ดแล้ว ให้แนะนำหรือดำเนินการ Deploy Web App เวอร์ชันใหม่ (Execute as: Me, Who has access: Anyone) และแจ้ง URL /exec ล่าสุด (หากมีการเปลี่ยนแปลง) เพื่อนำมาทดสอบการเชื่อมต่อครับ`;
+}
+
+/**
  * Sends a CORS-friendly POST mutation (text/plain JSON body) to Google Apps Script Web App.
  * Gracefully reports synced: false when the remote script does not implement doPost yet.
  */
@@ -188,6 +323,7 @@ export async function postExpertMutation(
   try {
     const response = await fetch(apiUrl.trim(), {
       method: 'POST',
+      redirect: 'follow',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
@@ -208,13 +344,22 @@ export async function postExpertMutation(
         status?: string;
         ok?: boolean;
         data?: Expert;
+        rowNumber?: number;
         message?: string;
         error?: string;
       };
       if (json.status === 'success' || json.ok === true) {
+        const mergedExpert = json.data
+          ? {
+              ...payload.data,
+              ...json.data,
+              rowNumber: json.data.rowNumber ?? json.rowNumber ?? payload.data?.rowNumber,
+            }
+          : payload.data;
         return {
           synced: true,
-          expert: json.data ?? payload.data,
+          expert: mergedExpert as Expert | undefined,
+          rowNumber: json.rowNumber ?? json.data?.rowNumber,
         };
       }
       return {
@@ -236,8 +381,10 @@ export async function postExpertMutation(
 }
 
 export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
-    var body = JSON.parse(e.postData.contents || '{}');
+    lock.waitLock(10000);
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var action = body.action;
     var data = body.data || {};
     var id = body.id || data.id || '';
@@ -245,6 +392,7 @@ export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
     var result;
     if (action === 'create') {
       result = createExpert({
+        id: id,
         fullName: data.fullName,
         faculty: data.faculty,
         department: data.department,
@@ -256,7 +404,8 @@ export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
         email: data.email,
         phone: data.officePhone,
         profileUrl: data.profileUrl,
-        photoUrl: data.photoUrl
+        photoUrl: data.photoUrl,
+        updatedAt: data.updatedAt
       });
     } else if (action === 'update') {
       result = updateExpert(id, {
@@ -271,7 +420,8 @@ export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
         email: data.email,
         phone: data.officePhone,
         profileUrl: data.profileUrl,
-        photoUrl: data.photoUrl
+        photoUrl: data.photoUrl,
+        updatedAt: data.updatedAt
       });
     } else if (action === 'delete') {
       result = deleteExpert(id);
@@ -286,6 +436,7 @@ export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
       JSON.stringify({
         status: isOk ? 'success' : 'error',
         data: isOk ? result.data : null,
+        rowNumber: isOk ? result.rowNumber : null,
         message: isOk ? 'OK' : (result && result.message) || 'Failed'
       })
     ).setMimeType(ContentService.MimeType.JSON);
@@ -293,5 +444,7 @@ export const APPS_SCRIPT_DOPOST_SNIPPET = `function doPost(e) {
     return ContentService.createTextOutput(
       JSON.stringify({ status: 'error', message: String(err) })
     ).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
   }
 }`;

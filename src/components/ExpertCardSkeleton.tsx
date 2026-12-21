@@ -11,7 +11,7 @@ export function ExpertCardSkeleton({ count = 8 }: ExpertCardSkeletonProps) {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="ubu-skeleton-shimmer h-[265px] rounded-2xl border border-[#E5EBF5]"
+          className="ubu-skeleton-shimmer h-[265px] rounded-2xl border border-[#DAD1BE]"
         />
       ))}
     </div>

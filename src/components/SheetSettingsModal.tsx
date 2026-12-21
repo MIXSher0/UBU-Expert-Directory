@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  CloudUpload,
   Code2,
   Copy,
   ExternalLink,
@@ -28,8 +29,10 @@ interface SheetSettingsModalProps {
   open: boolean;
   config: SheetConfig;
   pendingLocalCount: number;
+  syncingPending?: boolean;
   onClose: () => void;
   onSaveConfig: (nextConfig: SheetConfig) => void;
+  onSyncPendingToSheet?: () => Promise<void>;
   onClearLocalOverrides: () => void;
   onToast: (message: string, tone?: 'success' | 'error') => void;
 }
@@ -38,8 +41,10 @@ export function SheetSettingsModal({
   open,
   config,
   pendingLocalCount,
+  syncingPending = false,
   onClose,
   onSaveConfig,
+  onSyncPendingToSheet,
   onClearLocalOverrides,
   onToast,
 }: SheetSettingsModalProps) {
@@ -137,17 +142,17 @@ export function SheetSettingsModal({
     >
       <section
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-t-[22px] border border-[#E5EBF5] bg-white text-slate-900 shadow-[var(--ubu-shadow-lg)] sm:max-h-[calc(100dvh-40px)] sm:rounded-[22px]"
+        className="sk-paper-panel relative flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-t-[22px] text-[#1F2633] shadow-[var(--ubu-shadow-lg)] sm:max-h-[calc(100dvh-40px)] sm:rounded-[22px]"
       >
-        {/* INCAS Header Band */}
+        {/* INCAS Glossy Header Band */}
         <div className="ubu-incas-banner flex shrink-0 items-center justify-between gap-3 px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/90">
+            <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/95">
               DATA SOURCE · GOOGLE SHEETS & APPS SCRIPT
             </span>
             <h2
               id="ubu-sheet-settings-title"
-              className="mt-0.5 truncate text-[1.12rem] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)] sm:text-[1.18rem]"
+              className="mt-0.5 truncate text-[1.12rem] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)] sm:text-[1.18rem]"
             >
               ตั้งค่าลิงก์ Google Sheet และ API ดึงข้อมูล
             </h2>
@@ -157,7 +162,7 @@ export function SheetSettingsModal({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่างตั้งค่า"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/90 text-[#21409A] transition-colors hover:bg-white hover:text-[#E6007E]"
+            className="sk-btn-ivory inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1E3B91]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -196,9 +201,9 @@ export function SheetSettingsModal({
                   setError(null);
                 }}
                 placeholder="https://docs.google.com/spreadsheets/d/..."
-                className="min-h-[42px] w-full rounded-xl border border-[#D6E2FF] bg-[#F8FAFC] px-3.5 py-2 font-mono text-[0.82rem] text-slate-900 outline-none transition-colors focus:border-[#21409A] focus:bg-white focus:ring-3 focus:ring-[#21409A]/12"
+                className="sk-well-input min-h-[42px] w-full rounded-xl px-3.5 py-2 font-mono text-[0.82rem] text-[#1F2633] outline-none"
               />
-              <small className="text-[0.76rem] text-slate-500">
+              <small className="text-[0.76rem] text-[#6E675A]">
                 ใช้สำหรับปุ่ม “เปิด Google Sheet” บนหน้าเว็บเพื่อเปิดดูหรือจัดการสเปรดชีตโดยตรง
               </small>
             </div>
@@ -208,7 +213,7 @@ export function SheetSettingsModal({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="ubu-setting-api-url"
-                  className="flex items-center gap-1.5 text-[0.86rem] font-semibold text-[#21409A]"
+                  className="flex items-center gap-1.5 text-[0.86rem] font-semibold text-[#1E3B91]"
                 >
                   <Link2 className="h-4 w-4 text-[#E6007E]" aria-hidden="true" />
                   <span>ลิงก์ Apps Script Web App API (GET / POST)</span>
@@ -217,7 +222,7 @@ export function SheetSettingsModal({
                   type="button"
                   disabled={testing}
                   onClick={handleTestApi}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D6E2FF] bg-[#EEF3FF] px-3 py-1 text-[0.76rem] font-medium text-[#21409A] transition-colors hover:border-[#21409A] hover:bg-[#DCE7FF] disabled:opacity-50"
+                  className="sk-btn-pearl inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.76rem] font-semibold disabled:opacity-50"
                 >
                   {testing ? (
                     <>
@@ -242,9 +247,9 @@ export function SheetSettingsModal({
                   setTestResult(null);
                 }}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="min-h-[42px] w-full rounded-xl border border-[#D6E2FF] bg-[#F8FAFC] px-3.5 py-2 font-mono text-[0.82rem] text-slate-900 outline-none transition-colors focus:border-[#21409A] focus:bg-white focus:ring-3 focus:ring-[#21409A]/12"
+                className="sk-well-input min-h-[42px] w-full rounded-xl px-3.5 py-2 font-mono text-[0.82rem] text-[#1F2633] outline-none"
               />
-              <small className="text-[0.76rem] text-slate-500">
+              <small className="text-[0.76rem] text-[#6E675A]">
                 ใช้สำหรับดึงข้อมูลวิทยากรทั้งหมด (GET) และส่งคำสั่งเพิ่ม/แก้ไข/ลบวิทยากร (POST)
               </small>
 
@@ -267,43 +272,66 @@ export function SheetSettingsModal({
             </div>
 
             {/* 3. Browser Backup Status */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5EBF5] bg-[#F8FAFC] px-4 py-3">
+            <div className="sk-paper-inset flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
               <div className="min-w-0">
-                <p className="text-[0.84rem] font-semibold text-[#21409A]">
+                <p className="text-[0.84rem] font-semibold text-[#1E3B91]">
                   ข้อมูลสำรองในเบราว์เซอร์ (Local Backup)
                 </p>
-                <p className="text-[0.78rem] text-slate-600">
+                <p className="text-[0.78rem] text-[#5D6470]">
                   {pendingLocalCount > 0
                     ? `มีรายการเพิ่ม/แก้ไข/ลบที่เก็บสำรองไว้ในเครื่องจำนวน ${pendingLocalCount} รายการ`
                     : 'ไม่มีรายการแก้ไขค้างในเครื่อง ข้อมูลทั้งหมดตรงกับ API ล่าสุด'}
                 </p>
               </div>
               {pendingLocalCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearLocalOverrides}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-[0.78rem] font-medium text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>ล้างข้อมูลสำรอง</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {onSyncPendingToSheet && (
+                    <button
+                      type="button"
+                      disabled={syncingPending}
+                      onClick={() => void onSyncPendingToSheet()}
+                      className="sk-btn-blue inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.78rem] font-semibold disabled:opacity-60"
+                    >
+                      {syncingPending ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          <span>กำลังซิงค์...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>ซิงค์ขึ้น Google Sheet</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={syncingPending}
+                    onClick={onClearLocalOverrides}
+                    className="sk-btn-danger inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.78rem] font-semibold disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>ล้างข้อมูลสำรอง</span>
+                  </button>
+                </div>
               )}
             </div>
 
             {/* 4. Optional Copyable Apps Script doPost Helper */}
-            <div className="rounded-2xl border border-[#E5EBF5] bg-[#F8FAFC] p-3.5">
+            <div className="sk-paper-inset rounded-2xl p-3.5">
               <button
                 type="button"
                 onClick={() => setShowSnippet((prev) => !prev)}
                 aria-expanded={showSnippet}
-                className="flex w-full items-center justify-between gap-2 text-left text-[0.84rem] font-semibold text-[#21409A]"
+                className="flex w-full items-center justify-between gap-2 text-left text-[0.84rem] font-semibold text-[#1E3B91]"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Code2 className="h-4 w-4 text-[#E6007E]" aria-hidden="true" />
                   <span>โค้ด doPost(e) สำหรับวางเพิ่มใน Apps Script (เพื่อให้บันทึกตรงลงชีต)</span>
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                  className={`h-4 w-4 shrink-0 text-[#6E675A] transition-transform ${
                     showSnippet ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -313,13 +341,13 @@ export function SheetSettingsModal({
               {showSnippet && (
                 <div className="mt-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[0.76rem] text-slate-500">
+                    <span className="text-[0.76rem] text-[#6E675A]">
                       วางฟังก์ชันนี้ในไฟล์ Code.gs แล้วกด Deploy เป็นเวอร์ชันใหม่ (สิทธิ์ Anyone)
                     </span>
                     <button
                       type="button"
                       onClick={handleCopySnippet}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#F9C2E0] bg-[#FDF0F7] px-3 py-1 text-[0.75rem] font-medium text-[#E6007E] transition-colors hover:bg-[#E6007E] hover:text-white"
+                      className="sk-btn-pink inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[0.75rem] font-medium"
                     >
                       {copiedSnippet ? (
                         <>
@@ -334,7 +362,7 @@ export function SheetSettingsModal({
                       )}
                     </button>
                   </div>
-                  <pre className="max-h-48 overflow-auto rounded-xl border border-slate-800 bg-slate-900 p-3 font-mono text-[0.73rem] leading-relaxed text-slate-100">
+                  <pre className="max-h-48 overflow-auto rounded-xl border border-slate-800 bg-slate-900 p-3 font-mono text-[0.73rem] leading-relaxed text-slate-100 shadow-inner">
                     <code>{APPS_SCRIPT_DOPOST_SNIPPET}</code>
                   </pre>
                 </div>
@@ -353,11 +381,11 @@ export function SheetSettingsModal({
           </div>
 
           {/* Footer */}
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#E5EBF5] bg-[#F8FAFC] px-5 py-3.5 sm:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#DED5C3] bg-gradient-to-b from-[#F8F3E7] to-[#EFE8D7] px-5 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.84rem] font-medium text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-[#21409A]"
+              className="sk-btn-ivory inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.82rem] font-semibold"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>คืนค่าเริ่มต้น</span>
@@ -367,13 +395,13 @@ export function SheetSettingsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E5EBF5] bg-white px-4 py-2 text-[0.88rem] font-medium text-slate-600 transition-colors hover:border-[#21409A] hover:text-[#21409A]"
+                className="sk-btn-ivory inline-flex min-h-[40px] items-center justify-center rounded-full px-4 py-2 text-[0.88rem] font-semibold"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#21409A] px-5 py-2 text-[0.88rem] font-medium text-white shadow-xs transition-colors hover:bg-[#1A337D]"
+                className="sk-btn-blue inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-5 py-2 text-[0.88rem] font-semibold"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>บันทึกและโหลดข้อมูล</span>

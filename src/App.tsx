@@ -57,6 +57,7 @@ const THAI_COLLATOR = new Intl.Collator('th');
 
 export default function App() {
   const [sheetConfig, setSheetConfig] = useState<SheetConfig>(() => loadSheetConfig());
+  const [sheetGid, setSheetGid] = useState<string | number | null>(null);
   const [apiExperts, setApiExperts] = useState<Expert[]>([]);
   const [overrides, setOverrides] = useState<LocalExpertOverrides>(() =>
     loadOverridesForApi(loadSheetConfig().apiUrl),
@@ -84,6 +85,7 @@ export default function App() {
   const [deleteTarget, setDeleteTarget] = useState<Expert | null>(null);
   const [deletingExpert, setDeletingExpert] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [syncingPending, setSyncingPending] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const resultsRef = useRef<HTMLElement | null>(null);
@@ -120,6 +122,7 @@ export default function App() {
         if (payload.status !== 'success' || !Array.isArray(payload.data)) {
           throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
         }
+        setSheetGid(payload.sheetGid ?? null);
         setApiExperts(payload.data);
         if (isManualRefresh) {
           pushToast(
@@ -408,6 +411,8 @@ export default function App() {
         profileUrl: values.profileUrl,
         photoUrl: values.photoUrl,
         updatedAt: new Date().toISOString(),
+        rowNumber: mode === 'edit' ? formModal.expert?.rowNumber : undefined,
+        sheetGid: mode === 'edit' ? formModal.expert?.sheetGid : undefined,
       };
 
       const action = mode === 'edit' ? 'update' : 'create';
@@ -420,6 +425,8 @@ export default function App() {
       const finalExpert: Expert = {
         ...expertPayload,
         id: resolvedId,
+        rowNumber: syncResult.rowNumber ?? syncResult.expert?.rowNumber ?? expertPayload.rowNumber,
+        sheetGid: syncResult.expert?.sheetGid ?? expertPayload.sheetGid,
       };
 
       if (syncResult.synced) {
@@ -587,6 +594,81 @@ export default function App() {
     pushToast('ล้างข้อมูลสำรองในเบราว์เซอร์เรียบร้อยแล้ว', 'success');
   };
 
+  const handleSyncPendingToSheet = async () => {
+    if (syncingPending || pendingLocalCount === 0) return;
+    setSyncingPending(true);
+    try {
+      let syncedCount = 0;
+      let failedCount = 0;
+
+      const remainingCreated: Expert[] = [];
+      for (const item of overrides.created) {
+        const res = await postExpertMutation(sheetConfig.apiUrl, 'create', {
+          id: item.id,
+          data: item,
+        });
+        if (res.synced) {
+          syncedCount += 1;
+        } else {
+          failedCount += 1;
+          remainingCreated.push(item);
+        }
+      }
+
+      const remainingUpdated: Record<string, Expert> = {};
+      for (const [id, item] of Object.entries(overrides.updated)) {
+        const res = await postExpertMutation(sheetConfig.apiUrl, 'update', {
+          id,
+          data: item,
+        });
+        if (res.synced) {
+          syncedCount += 1;
+        } else {
+          failedCount += 1;
+          remainingUpdated[id] = item;
+        }
+      }
+
+      const remainingDeleted: string[] = [];
+      for (const id of overrides.deleted) {
+        const res = await postExpertMutation(sheetConfig.apiUrl, 'delete', { id });
+        if (res.synced) {
+          syncedCount += 1;
+        } else {
+          failedCount += 1;
+          remainingDeleted.push(id);
+        }
+      }
+
+      const nextOverrides: LocalExpertOverrides = {
+        created: remainingCreated,
+        updated: remainingUpdated,
+        deleted: remainingDeleted,
+      };
+      setOverrides(nextOverrides);
+      saveOverridesForApi(sheetConfig.apiUrl, nextOverrides);
+
+      if (syncedCount > 0) {
+        await fetchExperts(sheetConfig.apiUrl, false);
+        if (failedCount === 0) {
+          pushToast(`ซิงค์ข้อมูลขึ้น Google Sheet สำเร็จทั้งหมด ${syncedCount} รายการ`, 'success');
+        } else {
+          pushToast(
+            `ซิงค์สำเร็จ ${syncedCount} รายการ (ยังค้างอีก ${failedCount} รายการ)`,
+            'error',
+          );
+        }
+      } else {
+        pushToast(
+          'ปลายทาง Apps Script ยังไม่รองรับ POST — คัดลอก Prompt สั่ง Antigravity ด้านล่างเพื่อเปิดใช้งานก่อนครับ',
+          'error',
+        );
+      }
+    } finally {
+      setSyncingPending(false);
+    }
+  };
+
   const rangeStart = rankedExperts.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const rangeEnd = Math.min(safePage * pageSize, rankedExperts.length);
 
@@ -656,10 +738,10 @@ export default function App() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[1.18rem] font-semibold leading-snug text-[#21409A] sm:text-[1.28rem]">
+              <h2 className="text-[1.18rem] font-semibold leading-snug text-[#1E3B91] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)] sm:text-[1.28rem]">
                 {isSearching ? 'ผลลัพธ์การค้นหา (จัดอันดับตาม Match Score)' : 'รายชื่อวิทยากร'}
               </h2>
-              <p aria-live="polite" className="text-[0.88rem] text-slate-600">
+              <p aria-live="polite" className="text-[0.88rem] text-[#5D6470]">
                 {loading
                   ? 'กำลังโหลดข้อมูลรายชื่อวิทยากร...'
                   : error
@@ -671,16 +753,16 @@ export default function App() {
             </div>
 
             {!loading && !error && rankedExperts.length > 0 && (
-              <label className="inline-flex items-center gap-2.5 text-[0.86rem] font-medium text-slate-700">
+              <label className="inline-flex items-center gap-2.5 text-[0.86rem] font-medium text-[#4F5663]">
                 <span>แสดงต่อหน้า</span>
                 <select
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   aria-label="จำนวนรายการต่อหน้า"
-                  className="min-h-[40px] cursor-pointer rounded-full border-[1.5px] border-[#9BB4F0] bg-[#E8EFFE] px-4 py-1.5 text-[0.88rem] font-semibold tabular-nums text-[#21409A] shadow-xs outline-none transition-colors hover:border-[#21409A] hover:bg-[#DCE7FF] focus:border-[#21409A] focus:ring-3 focus:ring-[#21409A]/15"
+                  className="sk-select-pearl min-h-[38px] cursor-pointer rounded-full px-4 py-1 text-[0.86rem] font-semibold tabular-nums outline-none focus:ring-3 focus:ring-[#21409A]/15"
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
-                    <option key={size} value={size} className="bg-white text-slate-900">
+                    <option key={size} value={size} className="bg-[#FFFDF8] text-[#1F2633]">
                       {size} รายการ
                     </option>
                   ))}
@@ -692,18 +774,18 @@ export default function App() {
           {loading ? (
             <ExpertCardSkeleton count={8} />
           ) : error ? (
-            <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[22px] border border-dashed border-rose-300 bg-white px-5 py-8 text-center shadow-[var(--ubu-shadow-sm)]">
-              <div className="inline-flex h-[54px] w-[54px] items-center justify-center rounded-full bg-rose-50 text-rose-600">
+            <div className="sk-paper-panel flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[22px] px-5 py-8 text-center">
+              <div className="sk-medallion-pink inline-flex h-[54px] w-[54px] items-center justify-center rounded-full text-rose-600">
                 <AlertCircle className="h-[26px] w-[26px]" />
               </div>
-              <h3 className="text-[1.12rem] font-semibold text-[#21409A]">
+              <h3 className="text-[1.12rem] font-semibold text-[#1E3B91]">
                 เกิดข้อผิดพลาดในการโหลดข้อมูล
               </h3>
-              <p className="max-w-[480px] text-[0.92rem] text-slate-600">{error}</p>
+              <p className="max-w-[480px] text-[0.92rem] text-[#5D6470]">{error}</p>
               <button
                 type="button"
                 onClick={() => fetchExperts(sheetConfig.apiUrl, false)}
-                className="mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#21409A] px-5 py-2 text-[0.92rem] font-medium text-white shadow-xs transition-colors hover:bg-[#1A337D]"
+                className="sk-btn-blue mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-[0.92rem] font-semibold"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>ลองโหลดใหม่อีกครั้ง</span>
@@ -747,9 +829,9 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="mt-auto border-t border-[#E5EBF5] bg-white py-5 text-[0.82rem] text-slate-600">
+      <footer className="mt-auto border-t border-[#CFC4AD] bg-gradient-to-b from-[#FAF5E9] to-[#EFE8D7] py-5 text-[0.82rem] text-[#5D6470] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
         <div className="mx-auto flex w-full max-w-[1160px] flex-col items-start justify-between gap-2 px-6 sm:flex-row sm:items-center sm:px-10">
-          <span className="font-medium text-[#21409A]">
+          <span className="font-semibold text-[#1E3B91]">
             ศูนย์นวัตกรรมบริการวิชาการ · มหาวิทยาลัยอุบลราชธานี (INCAS UBU)
           </span>
           <span>UBU Expert Directory · ฐานข้อมูลวิทยากรและผู้เชี่ยวชาญ</span>
@@ -761,6 +843,8 @@ export default function App() {
         matchPercent={selectedModal?.matchPercent}
         searchTokens={searchTokens}
         profileUrlCounts={profileUrlCounts}
+        sheetUrl={sheetConfig.sheetUrl}
+        sheetGid={sheetGid}
         onClose={() => setSelectedModal(null)}
         onEdit={(expert) => {
           setSelectedModal(null);
@@ -776,9 +860,12 @@ export default function App() {
         initialExpert={formModal.expert}
         faculties={faculties}
         categories={categories}
+        sheetUrl={sheetConfig.sheetUrl}
+        sheetGid={sheetGid}
         saving={savingExpert}
         onClose={() => !savingExpert && setFormModal({ open: false, mode: 'create', expert: null })}
         onSubmit={handleSaveExpert}
+        onToast={pushToast}
       />
 
       <DeleteConfirmModal
@@ -792,13 +879,15 @@ export default function App() {
         open={settingsOpen}
         config={sheetConfig}
         pendingLocalCount={pendingLocalCount}
+        syncingPending={syncingPending}
         onClose={() => setSettingsOpen(false)}
         onSaveConfig={handleSaveSheetConfig}
+        onSyncPendingToSheet={handleSyncPendingToSheet}
         onClearLocalOverrides={handleClearLocalOverrides}
         onToast={pushToast}
       />
 
-      {/* Non-blocking Toast Alerts */}
+      {/* Non-blocking Glossy Toast Alerts */}
       {toasts.length > 0 && (
         <div
           aria-live="polite"
@@ -808,13 +897,11 @@ export default function App() {
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className={`rounded-xl border px-4 py-2.5 text-[0.88rem] font-medium shadow-[var(--ubu-shadow-md)] ${
-                toast.tone === 'error'
-                  ? 'border-rose-600 bg-rose-600 text-white'
-                  : 'border-[#21409A] bg-[#21409A] text-white'
+              className={`rounded-xl px-4 py-2.5 text-[0.88rem] font-medium shadow-[var(--ubu-shadow-lg)] ${
+                toast.tone === 'error' ? 'sk-btn-danger' : 'sk-btn-blue'
               }`}
             >
-              {toast.message}
+              <span>{toast.message}</span>
             </div>
           ))}
         </div>

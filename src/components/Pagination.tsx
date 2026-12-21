@@ -31,13 +31,13 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   return (
     <nav
       aria-label="แบ่งหน้ารายชื่อวิทยากร"
-      className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[0.88rem] text-slate-600 sm:gap-2.5"
+      className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[0.88rem] text-[#5D6470] sm:gap-2.5"
     >
       <button
         type="button"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
-        className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#E5EBF5] bg-white px-4 py-1.5 text-[0.86rem] font-medium text-[#21409A] shadow-xs transition-colors hover:border-[#21409A] hover:bg-[#EEF3FF] disabled:cursor-not-allowed disabled:opacity-45"
+        className="sk-btn-ivory inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-[0.86rem] font-semibold text-[#1E3B91] disabled:cursor-not-allowed disabled:opacity-45"
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         <span>ก่อนหน้า</span>
@@ -47,7 +47,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       <div className="hidden items-center gap-1.5 sm:flex">
         {pages.map((page, index) =>
           page === 'ellipsis' ? (
-            <span key={`ellipsis-${index}`} className="px-1.5 text-slate-400">
+            <span key={`ellipsis-${index}`} className="px-1.5 text-[#8A8273]">
               …
             </span>
           ) : (
@@ -56,10 +56,8 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
               type="button"
               onClick={() => onPageChange(page)}
               aria-current={page === currentPage ? 'page' : undefined}
-              className={`min-h-[38px] min-w-[38px] rounded-full border px-2.5 text-[0.86rem] font-medium tabular-nums transition-colors ${
-                page === currentPage
-                  ? 'border-[#21409A] bg-[#21409A] text-white shadow-xs'
-                  : 'border-[#E5EBF5] bg-white text-[#21409A] hover:border-[#21409A] hover:bg-[#EEF3FF]'
+              className={`min-h-[38px] min-w-[38px] rounded-full px-2.5 text-[0.86rem] font-semibold tabular-nums ${
+                page === currentPage ? 'sk-btn-blue' : 'sk-btn-ivory text-[#1E3B91]'
               }`}
             >
               {page.toLocaleString('th-TH')}
@@ -69,7 +67,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       </div>
 
       {/* Mobile compact page label */}
-      <span className="px-2 text-[0.86rem] font-medium tabular-nums text-[#21409A] sm:hidden">
+      <span className="sk-paper-inset rounded-full px-3 py-1 text-[0.84rem] font-semibold tabular-nums text-[#1E3B91] sm:hidden">
         หน้า {currentPage.toLocaleString('th-TH')} / {totalPages.toLocaleString('th-TH')}
       </span>
 
@@ -77,7 +75,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         type="button"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
-        className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#E5EBF5] bg-white px-4 py-1.5 text-[0.86rem] font-medium text-[#21409A] shadow-xs transition-colors hover:border-[#21409A] hover:bg-[#EEF3FF] disabled:cursor-not-allowed disabled:opacity-45"
+        className="sk-btn-ivory inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-[0.86rem] font-semibold text-[#1E3B91] disabled:cursor-not-allowed disabled:opacity-45"
       >
         <span>ถัดไป</span>
         <ChevronRight className="h-4 w-4" aria-hidden="true" />

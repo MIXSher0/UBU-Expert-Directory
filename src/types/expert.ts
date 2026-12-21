@@ -13,10 +13,14 @@ export interface Expert {
   profileUrl: string;
   updatedAt: string;
   photoUrl: string;
+  rowNumber?: number;
+  sheetGid?: string | number;
 }
 
 export interface ExpertApiResponse {
   status: string;
   total: number;
+  sheetGid?: string | number;
+  sheetName?: string;
   data: Expert[];
 }

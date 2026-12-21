@@ -1,7 +1,8 @@
-import { AlertCircle, Check, Loader2, X } from 'lucide-react';
+import { AlertCircle, Check, ExternalLink, FileSpreadsheet, Loader2, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Expert } from '../types/expert';
 import { isValidHttpUrl } from '../utils/expertUtils';
+import { buildGoogleSheetRowUrl } from '../utils/storageSync';
 
 export interface ExpertFormValues {
   fullName: string;
@@ -24,9 +25,12 @@ interface ExpertFormModalProps {
   initialExpert: Expert | null;
   faculties: string[];
   categories: string[];
+  sheetUrl: string;
+  sheetGid?: string | number | null;
   saving: boolean;
   onClose: () => void;
   onSubmit: (values: ExpertFormValues) => Promise<void>;
+  onToast?: (message: string, tone?: 'success' | 'error') => void;
 }
 
 function toInitialValues(expert: Expert | null): ExpertFormValues {
@@ -57,6 +61,8 @@ export function ExpertFormModal({
   initialExpert,
   faculties,
   categories,
+  sheetUrl,
+  sheetGid,
   saving,
   onClose,
   onSubmit,
@@ -88,6 +94,13 @@ export function ExpertFormModal({
   }, [open, saving, onClose]);
 
   if (!open) return null;
+
+  const sheetRowUrl = buildGoogleSheetRowUrl(
+    sheetUrl,
+    mode === 'edit' ? initialExpert : null,
+    sheetGid,
+  );
+  const rowNumber = mode === 'edit' ? initialExpert?.rowNumber : undefined;
 
   const updateField = (field: keyof ExpertFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -136,9 +149,9 @@ export function ExpertFormModal({
   };
 
   const inputClass =
-    'min-h-[42px] w-full rounded-xl border border-[#D6E2FF] bg-[#F8FAFC] px-3.5 py-2 text-[0.92rem] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#21409A] focus:bg-white focus:ring-3 focus:ring-[#21409A]/12';
+    'sk-well-input min-h-[42px] w-full rounded-xl px-3.5 py-2 text-[0.92rem] text-[#1F2633] outline-none placeholder:text-[#8A8273]';
   const textareaClass =
-    'w-full rounded-xl border border-[#D6E2FF] bg-[#F8FAFC] px-3.5 py-2.5 text-[0.92rem] leading-relaxed text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#21409A] focus:bg-white focus:ring-3 focus:ring-[#21409A]/12 resize-y';
+    'sk-well-input w-full rounded-xl px-3.5 py-2.5 text-[0.92rem] leading-relaxed text-[#1F2633] outline-none placeholder:text-[#8A8273] resize-y';
 
   return (
     <div
@@ -150,19 +163,17 @@ export function ExpertFormModal({
     >
       <section
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92dvh] w-full max-w-[800px] flex-col overflow-hidden rounded-t-[22px] border border-[#E5EBF5] bg-white text-slate-900 shadow-[var(--ubu-shadow-lg)] sm:max-h-[calc(100dvh-40px)] sm:rounded-[22px]"
+        className="sk-paper-panel relative flex max-h-[92dvh] w-full max-w-[800px] flex-col overflow-hidden rounded-t-[22px] text-[#1F2633] shadow-[var(--ubu-shadow-lg)] sm:max-h-[calc(100dvh-40px)] sm:rounded-[22px]"
       >
-        {/* INCAS Header Band */}
+        {/* INCAS Glossy Header Band */}
         <div className="ubu-incas-banner flex shrink-0 items-center justify-between gap-3 px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/90">
-              {mode === 'edit' && initialExpert
-                ? `INCAS UBU · ${initialExpert.id}`
-                : 'INCAS UBU · ADD EXPERT'}
+            <span className="block text-[0.68rem] font-bold tracking-[0.14em] text-white/95">
+              {mode === 'edit' ? 'INCAS UBU · EDIT EXPERT' : 'INCAS UBU · ADD EXPERT'}
             </span>
             <h2
               id="ubu-expert-form-title"
-              className="mt-0.5 truncate text-[1.12rem] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)] sm:text-[1.2rem]"
+              className="mt-0.5 truncate text-[1.12rem] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)] sm:text-[1.2rem]"
             >
               {mode === 'edit' ? 'แก้ไขข้อมูลวิทยากร' : 'เพิ่มข้อมูลวิทยากรใหม่'}
             </h2>
@@ -173,7 +184,7 @@ export function ExpertFormModal({
             disabled={saving}
             onClick={onClose}
             aria-label="ปิดหน้าต่างแบบฟอร์ม"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/90 text-[#21409A] transition-colors hover:bg-white hover:text-[#E6007E] disabled:opacity-50"
+            className="sk-btn-ivory inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1E3B91] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -182,6 +193,39 @@ export function ExpertFormModal({
         {/* Form Body */}
         <form onSubmit={handleFormSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            {/* Google Sheet Direct Link & Antigravity Prompt Quick Bar */}
+            <div className="sk-paper-inset mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                  <span className="text-[0.84rem] font-semibold text-[#1E3B91]">
+                    เชื่อมต่อ Google Sheet
+                  </span>
+                  {rowNumber && (
+                    <span className="rounded-full border border-[#BBD0F7] bg-[#EEF4FF] px-2 py-0.5 font-mono text-[0.7rem] font-semibold text-[#1E3B91]">
+                      แถวที่ {rowNumber}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[0.76rem] text-[#6E675A]">
+                  เปิดดูหรือแก้ไขข้อมูลวิทยากรในไฟล์ Google Sheet โดยตรง
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={sheetRowUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sk-btn-ivory inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.78rem] font-semibold text-emerald-800"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  <span>{rowNumber ? `เปิดชีต (แถว ${rowNumber})` : 'เปิด Google Sheet'}</span>
+                  <ExternalLink className="h-3 w-3 opacity-75" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
                 <span className="text-[0.84rem] font-medium text-[#21409A]">
@@ -375,19 +419,19 @@ export function ExpertFormModal({
           </div>
 
           {/* Footer */}
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#E5EBF5] bg-[#F8FAFC] px-5 py-3.5 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#DED5C3] bg-gradient-to-b from-[#F8F3E7] to-[#EFE8D7] px-5 py-3.5 sm:px-6">
             <button
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E5EBF5] bg-white px-5 py-2 text-[0.88rem] font-medium text-slate-600 transition-colors hover:border-[#21409A] hover:text-[#21409A] disabled:opacity-50"
+              className="sk-btn-ivory inline-flex min-h-[40px] items-center justify-center rounded-full px-5 py-2 text-[0.88rem] font-semibold disabled:opacity-50"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#21409A] px-5 py-2 text-[0.88rem] font-medium text-white shadow-xs transition-colors hover:bg-[#1A337D] disabled:cursor-not-allowed disabled:opacity-60"
+              className="sk-btn-blue inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-5 py-2 text-[0.88rem] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
                 <>
